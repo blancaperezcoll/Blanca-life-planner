@@ -348,6 +348,23 @@
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
+    input.inline-edit {
+      padding: 6px 11px;
+      font-size: 0.88rem;
+      border-radius: 12px;
+      min-width: 110px;
+    }
+
+    textarea.inline-edit-area {
+      width: 100%;
+      min-height: 68px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+      border-radius: 12px;
+      margin-top: 6px;
+      resize: vertical;
+    }
+
     input:focus,
     textarea:focus {
       border-color: var(--accent);
@@ -381,6 +398,12 @@
       box-shadow: 0 3px 10px rgba(122, 46, 58, 0.06);
       transition: all 0.18s ease;
       user-select: none;
+    }
+
+    .dd-trigger.compact-dd {
+      min-width: 104px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
     }
 
     .dd-trigger:hover,
@@ -501,6 +524,11 @@
       transition: all 0.18s ease;
     }
 
+    button.mini-btn.small-edit {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+
     button.mini-btn:hover,
     button.mini-btn.active-mode {
       background: var(--pastel-blush);
@@ -568,7 +596,7 @@
     .list-item {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding: 11px 14px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -597,6 +625,7 @@
     .list-item .text {
       flex: 1;
       font-size: 0.95rem;
+      min-width: 120px;
     }
 
     .secret-pill {
@@ -634,6 +663,7 @@
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       text-align: left;
+      vertical-align: middle;
     }
 
     th {
@@ -727,19 +757,25 @@
       border: 1px solid #E5D7C6;
       border-radius: 16px;
       padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .recipe-text {
       font-size: 0.9rem;
       white-space: pre-wrap;
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
     .recipe-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 10px;
+      margin-top: auto;
+      padding-top: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .vision-grid {
@@ -795,6 +831,13 @@
       color: var(--accent);
       font-weight: 700;
       text-decoration: underline;
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
@@ -1243,6 +1286,23 @@
     let visionFilter = 'Totes';
     let occFilter = 'Totes';
 
+    let editingState = {
+      homeTask: null,
+      reminder: null,
+      quickLink: null,
+      eventKey: null,
+      eventIdx: null,
+      work: null,
+      subject: null,
+      cursData: null,
+      routine: null,
+      cinema: null,
+      food: null,
+      vision: null,
+      occ: null,
+      customItem: null
+    };
+
     function createDefaultState() {
       return {
         hiddenBuiltin: [],
@@ -1414,7 +1474,7 @@
             name: 'Pizza',
             inspo: 'https://www.instagram.com/roo_krets/',
             ingredients: '• 450 g farina de força\n• 190 g farina comú\n• 435 g aigua\n• 20 g d’oli d’oliva\n• 7 g sucre\n• 10 g sal\n• 0,5 g de llevadura',
-            prep: '1. Barrejar-ho tot uniformement en un bol\n2. Estirar-la pels costats\n3. Doblar-la per la meitat\n4. Deixar-ho a la nevera 12-16 h\n5. Has de veure que s’ha amassat\n6. Formar 4 boles de 150 g\n7. Posar farina en un tupper i deixar-les reposar 3 h\n8. Preparar la pizza'
+            prep: '1. Barrejar-ho tot uniformement en un bol\n2. Estirar la pels costats\n3. Doblar-la per la meitat\n4. Deixar-ho a la nevera 12-16 h\n5. Has de veure que s’ha amassat\n6. Formar 4 boles de 150 g\n7. Posar farina en un tupper i deixar-les reposar 3 h\n8. Preparar la pizza'
           },
           { id: 953, cat: 'Dolços', name: 'Pasta lottus', inspo: '', ingredients: '', prep: '' },
           { id: 954, cat: 'Dolços', name: 'Boles cookie dought', inspo: '', ingredients: '', prep: '' },
@@ -1432,7 +1492,7 @@
           { id: 1002, tab: '2027', sub: 'General', quote: 'SOCIABLE', img: '' },
           { id: 1003, tab: '2027', sub: 'Me', quote: 'HAPPY MIND HAPPY LIFE', img: '' },
           { id: 1004, tab: 'Pinterest', sub: 'Me', quote: 'TRUST AND DISCIPLINE', img: '' },
-          { id: 1005, tab: 'Pinterest', sub: 'Me', quote: 'I KNOW WHAT I WANT AND I\'M GONNA GET IT', img: '' },
+          { id: 1005, tab: 'Pinterest', sub: 'Me', quote: 'I KNOW WHAT I WANT AND I'M GONNA GET IT', img: '' },
           { id: 1006, tab: 'Futuro', sub: 'House', quote: 'Exterior · Bedroom · Bathroom · Livingroom · Kitchen · Studio · Larder · Wash house · Dressing room', img: '' },
           { id: 1007, tab: 'Futuro', sub: 'Me', quote: 'Futuro · Me', img: '' }
         ],
@@ -1809,21 +1869,51 @@
           sec.items.forEach(it => {
             const li = document.createElement('li');
             li.className = `list-item ${it.done ? 'done' : ''}`;
-            const linkHtml = !isChecklist && isSafeUrl(it.url)
-              ? `<a class="pill link-accent" href="${escapeHtml(it.url)}" target="_blank" rel="noopener">Obrir enllaç</a>`
-              : '';
-            if (isChecklist) {
+            const isEditing = editingState.customItem === `${sec.id}:${it.id}`;
+
+            if (isEditing) {
               li.innerHTML = `
-                <input type="checkbox" ${it.done ? 'checked' : ''} data-c-toggle="${it.id}" />
-                <span class="text">${escapeHtml(it.text)}</span>
-                <button class="icon-btn" data-c-del="${it.id}">&times;</button>
+                <input type="text" class="grow inline-edit edit-c-text" value="${escapeHtml(it.text)}" />
+                ${!isChecklist ? `<input type="url" class="w-180 inline-edit edit-c-url" value="${escapeHtml(it.url || '')}" placeholder="Enllaç (opcional)" />` : ''}
+                <button class="mini-btn small-edit save-c-edit" data-c-id="${it.id}">Guardar</button>
+                <button class="mini-btn small-edit cancel-c-edit">Cancel·lar</button>
               `;
+              li.querySelector('.save-c-edit').addEventListener('click', () => {
+                const newText = li.querySelector('.edit-c-text').value.trim();
+                if (!newText) return;
+                it.text = newText;
+                if (!isChecklist) it.url = li.querySelector('.edit-c-url').value.trim();
+                editingState.customItem = null;
+                saveState();
+                renderCustomSections();
+              });
+              li.querySelector('.cancel-c-edit').addEventListener('click', () => {
+                editingState.customItem = null;
+                renderCustomSections();
+              });
             } else {
-              li.innerHTML = `
-                <span class="text">${escapeHtml(it.text)}</span>
-                ${linkHtml}
-                <button class="icon-btn" data-c-del="${it.id}">&times;</button>
-              `;
+              const linkHtml = !isChecklist && isSafeUrl(it.url)
+                ? `<a class="pill link-accent" href="${escapeHtml(it.url)}" target="_blank" rel="noopener">Obrir enllaç</a>`
+                : '';
+              if (isChecklist) {
+                li.innerHTML = `
+                  <input type="checkbox" ${it.done ? 'checked' : ''} data-c-toggle="${it.id}" />
+                  <span class="text">${escapeHtml(it.text)}</span>
+                  <div class="row-actions">
+                    <button class="mini-btn small-edit" data-c-edit="${it.id}">Editar</button>
+                    <button class="icon-btn" data-c-del="${it.id}">&times;</button>
+                  </div>
+                `;
+              } else {
+                li.innerHTML = `
+                  <span class="text">${escapeHtml(it.text)}</span>
+                  ${linkHtml}
+                  <div class="row-actions">
+                    <button class="mini-btn small-edit" data-c-edit="${it.id}">Editar</button>
+                    <button class="icon-btn" data-c-del="${it.id}">&times;</button>
+                  </div>
+                `;
+              }
             }
             ul.appendChild(li);
           });
@@ -1847,14 +1937,19 @@
 
         ul.addEventListener('click', e => {
           const tId = e.target.dataset.cToggle;
+          const eId = e.target.dataset.cEdit;
           const dId = e.target.dataset.cDel;
           if (tId) {
             const item = sec.items.find(x => String(x.id) === tId);
             if (item) item.done = !item.done;
             saveState();
             renderCustomSections();
+          } else if (eId) {
+            editingState.customItem = `${sec.id}:${eId}`;
+            renderCustomSections();
           } else if (dId) {
             sec.items = sec.items.filter(x => String(x.id) !== dId);
+            if (editingState.customItem === `${sec.id}:${dId}`) editingState.customItem = null;
             saveState();
             renderCustomSections();
           }
@@ -1968,6 +2063,34 @@
     setupSubtabs('data-home-sub', 'home');
     setupSubtabs('data-curs-sub', 'curs');
 
+    function syncRoutineNav(val) {
+      document.querySelectorAll('#rutines-subnav [data-routine-filter]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-routine-filter') === val);
+      });
+      if (val !== 'Totes') {
+        const sel = document.getElementById('routine-period');
+        if (sel && Array.from(sel.options).some(o => o.value === val)) {
+          setSelectValue('routine-period', val);
+        }
+      }
+    }
+
+    function setRoutineFilter(val) {
+      routineFilter = val;
+      syncRoutineNav(val);
+      renderRoutines();
+    }
+
+    document.querySelectorAll('#rutines-subnav [data-routine-filter]').forEach(btn => {
+      btn.addEventListener('click', () => setRoutineFilter(btn.dataset.routineFilter));
+    });
+
+    document.getElementById('routine-period').addEventListener('change', e => {
+      if (routineFilter !== 'Totes') {
+        setRoutineFilter(e.target.value);
+      }
+    });
+
     function syncFilterWithSelect(filterValue, attrName, navSelector, selectId, renderFn) {
       document.querySelectorAll(`${navSelector} [${attrName}]`).forEach(b => {
         b.classList.toggle('active', b.getAttribute(attrName) === filterValue);
@@ -1980,17 +2103,6 @@
       }
       renderFn();
     }
-
-    function setRoutineFilter(val) {
-      routineFilter = val;
-      syncFilterWithSelect(val, 'data-routine-filter', '#rutines-subnav', 'routine-period', renderRoutines);
-    }
-    document.querySelectorAll('#rutines-subnav [data-routine-filter]').forEach(btn => {
-      btn.addEventListener('click', () => setRoutineFilter(btn.dataset.routineFilter));
-    });
-    document.getElementById('routine-period').addEventListener('change', e => {
-      if (routineFilter !== 'Totes') setRoutineFilter(e.target.value);
-    });
 
     function setFoodFilter(val) {
       foodFilter = val;
@@ -2033,12 +2145,37 @@
       state.homeTasks.forEach(t => {
         const li = document.createElement('li');
         li.className = `list-item ${t.done ? 'done' : ''}`;
-        li.innerHTML = `
-          <input type="checkbox" ${t.done ? 'checked' : ''} data-toggle-task="${t.id}" />
-          <span class="text">${escapeHtml(t.text)}</span>
-          <span class="pill">${escapeHtml(t.tag)}</span>
-          <button class="icon-btn" data-del-task="${t.id}">&times;</button>
-        `;
+        if (String(editingState.homeTask) === String(t.id)) {
+          li.innerHTML = `
+            <input type="text" class="grow inline-edit edit-ht-text" value="${escapeHtml(t.text)}" />
+            <input type="text" class="w-120 inline-edit edit-ht-tag" value="${escapeHtml(t.tag)}" />
+            <button class="mini-btn small-edit save-ht-btn">Guardar</button>
+            <button class="mini-btn small-edit cancel-ht-btn">Cancel·lar</button>
+          `;
+          li.querySelector('.save-ht-btn').addEventListener('click', () => {
+            const val = li.querySelector('.edit-ht-text').value.trim();
+            if (!val) return;
+            t.text = val;
+            t.tag = li.querySelector('.edit-ht-tag').value.trim() || 'General';
+            editingState.homeTask = null;
+            saveState();
+            renderHomeTasks();
+          });
+          li.querySelector('.cancel-ht-btn').addEventListener('click', () => {
+            editingState.homeTask = null;
+            renderHomeTasks();
+          });
+        } else {
+          li.innerHTML = `
+            <input type="checkbox" ${t.done ? 'checked' : ''} data-toggle-task="${t.id}" />
+            <span class="text">${escapeHtml(t.text)}</span>
+            <span class="pill">${escapeHtml(t.tag)}</span>
+            <div class="row-actions">
+              <button class="mini-btn small-edit" data-edit-task="${t.id}">Editar</button>
+              <button class="icon-btn" data-del-task="${t.id}">&times;</button>
+            </div>
+          `;
+        }
         ul.appendChild(li);
       });
     }
@@ -2055,14 +2192,19 @@
 
     document.getElementById('home-task-list').addEventListener('click', e => {
       const toggleId = e.target.dataset.toggleTask;
+      const editId = e.target.dataset.editTask;
       const delId = e.target.dataset.delTask;
       if (toggleId) {
         const item = state.homeTasks.find(x => String(x.id) === toggleId);
         if (item) item.done = !item.done;
         saveState();
         renderHomeTasks();
+      } else if (editId) {
+        editingState.homeTask = editId;
+        renderHomeTasks();
       } else if (delId) {
         state.homeTasks = state.homeTasks.filter(x => String(x.id) !== delId);
+        if (String(editingState.homeTask) === delId) editingState.homeTask = null;
         saveState();
         renderHomeTasks();
       }
@@ -2074,11 +2216,34 @@
       state.reminders.forEach(r => {
         const li = document.createElement('li');
         li.className = `list-item ${r.done ? 'done' : ''}`;
-        li.innerHTML = `
-          <input type="checkbox" ${r.done ? 'checked' : ''} data-toggle-rem="${r.id}" />
-          <span class="text">${escapeHtml(r.text)}</span>
-          <button class="icon-btn" data-del-rem="${r.id}">&times;</button>
-        `;
+        if (String(editingState.reminder) === String(r.id)) {
+          li.innerHTML = `
+            <input type="text" class="grow inline-edit edit-rem-text" value="${escapeHtml(r.text)}" />
+            <button class="mini-btn small-edit save-rem-btn">Guardar</button>
+            <button class="mini-btn small-edit cancel-rem-btn">Cancel·lar</button>
+          `;
+          li.querySelector('.save-rem-btn').addEventListener('click', () => {
+            const val = li.querySelector('.edit-rem-text').value.trim();
+            if (!val) return;
+            r.text = val;
+            editingState.reminder = null;
+            saveState();
+            renderReminders();
+          });
+          li.querySelector('.cancel-rem-btn').addEventListener('click', () => {
+            editingState.reminder = null;
+            renderReminders();
+          });
+        } else {
+          li.innerHTML = `
+            <input type="checkbox" ${r.done ? 'checked' : ''} data-toggle-rem="${r.id}" />
+            <span class="text">${escapeHtml(r.text)}</span>
+            <div class="row-actions">
+              <button class="mini-btn small-edit" data-edit-rem="${r.id}">Editar</button>
+              <button class="icon-btn" data-del-rem="${r.id}">&times;</button>
+            </div>
+          `;
+        }
         ul.appendChild(li);
       });
     }
@@ -2094,14 +2259,19 @@
 
     document.getElementById('reminder-list').addEventListener('click', e => {
       const toggleId = e.target.dataset.toggleRem;
+      const editId = e.target.dataset.editRem;
       const delId = e.target.dataset.delRem;
       if (toggleId) {
         const item = state.reminders.find(x => String(x.id) === toggleId);
         if (item) item.done = !item.done;
         saveState();
         renderReminders();
+      } else if (editId) {
+        editingState.reminder = editId;
+        renderReminders();
       } else if (delId) {
         state.reminders = state.reminders.filter(x => String(x.id) !== delId);
+        if (String(editingState.reminder) === delId) editingState.reminder = null;
         saveState();
         renderReminders();
       }
@@ -2113,11 +2283,37 @@
       state.quickLinks.forEach(l => {
         const li = document.createElement('li');
         li.className = 'list-item';
-        const href = isSafeUrl(l.url) ? escapeHtml(l.url) : '#';
-        li.innerHTML = `
-          <a class="text link-accent" href="${href}" target="_blank" rel="noopener">${escapeHtml(l.name)}</a>
-          <button class="icon-btn" data-del-link="${l.id}">&times;</button>
-        `;
+        if (String(editingState.quickLink) === String(l.id)) {
+          li.innerHTML = `
+            <input type="text" class="w-140 inline-edit edit-ql-name" value="${escapeHtml(l.name)}" />
+            <input type="url" class="grow inline-edit edit-ql-url" value="${escapeHtml(l.url)}" />
+            <button class="mini-btn small-edit save-ql-btn">Guardar</button>
+            <button class="mini-btn small-edit cancel-ql-btn">Cancel·lar</button>
+          `;
+          li.querySelector('.save-ql-btn').addEventListener('click', () => {
+            const n = li.querySelector('.edit-ql-name').value.trim();
+            const u = li.querySelector('.edit-ql-url').value.trim();
+            if (!n || !u) return;
+            l.name = n;
+            l.url = u;
+            editingState.quickLink = null;
+            saveState();
+            renderQuickLinks();
+          });
+          li.querySelector('.cancel-ql-btn').addEventListener('click', () => {
+            editingState.quickLink = null;
+            renderQuickLinks();
+          });
+        } else {
+          const href = isSafeUrl(l.url) ? escapeHtml(l.url) : '#';
+          li.innerHTML = `
+            <a class="text link-accent" href="${href}" target="_blank" rel="noopener">${escapeHtml(l.name)}</a>
+            <div class="row-actions">
+              <button class="mini-btn small-edit" data-edit-link="${l.id}">Editar</button>
+              <button class="icon-btn" data-del-link="${l.id}">&times;</button>
+            </div>
+          `;
+        }
         ul.appendChild(li);
       });
     }
@@ -2134,9 +2330,14 @@
     });
 
     document.getElementById('quick-link-list').addEventListener('click', e => {
+      const editId = e.target.dataset.editLink;
       const delId = e.target.dataset.delLink;
-      if (delId) {
+      if (editId) {
+        editingState.quickLink = editId;
+        renderQuickLinks();
+      } else if (delId) {
         state.quickLinks = state.quickLinks.filter(x => String(x.id) !== delId);
+        if (String(editingState.quickLink) === delId) editingState.quickLink = null;
         saveState();
         renderQuickLinks();
       }
@@ -2180,6 +2381,8 @@
         cell.innerHTML = `<div class="cal-num">${d}</div><div>${preview}</div>`;
         cell.addEventListener('click', () => {
           selectedDateStr = key;
+          editingState.eventKey = null;
+          editingState.eventIdx = null;
           renderCalendar();
         });
         grid.appendChild(cell);
@@ -2207,7 +2410,35 @@
       evs.forEach((ev, i) => {
         const li = document.createElement('li');
         li.className = 'list-item';
-        li.innerHTML = `<span class="text">${escapeHtml(ev)}</span><button class="icon-btn" data-del-ev="${i}">&times;</button>`;
+        if (editingState.eventKey === selectedDateStr && editingState.eventIdx === i) {
+          li.innerHTML = `
+            <input type="text" class="grow inline-edit edit-ev-text" value="${escapeHtml(ev)}" />
+            <button class="mini-btn small-edit save-ev-btn">Guardar</button>
+            <button class="mini-btn small-edit cancel-ev-btn">Cancel·lar</button>
+          `;
+          li.querySelector('.save-ev-btn').addEventListener('click', () => {
+            const val = li.querySelector('.edit-ev-text').value.trim();
+            if (!val) return;
+            state.events[selectedDateStr][i] = val;
+            editingState.eventKey = null;
+            editingState.eventIdx = null;
+            saveState();
+            renderCalendar();
+          });
+          li.querySelector('.cancel-ev-btn').addEventListener('click', () => {
+            editingState.eventKey = null;
+            editingState.eventIdx = null;
+            renderEvents();
+          });
+        } else {
+          li.innerHTML = `
+            <span class="text">${escapeHtml(ev)}</span>
+            <div class="row-actions">
+              <button class="mini-btn small-edit" data-edit-ev="${i}">Editar</button>
+              <button class="icon-btn" data-del-ev="${i}">&times;</button>
+            </div>
+          `;
+        }
         ul.appendChild(li);
       });
     }
@@ -2223,9 +2454,16 @@
     });
 
     document.getElementById('event-list').addEventListener('click', e => {
-      const idx = e.target.dataset.delEv;
-      if (idx !== undefined && Array.isArray(state.events[selectedDateStr])) {
-        state.events[selectedDateStr].splice(Number(idx), 1);
+      const editIdx = e.target.dataset.editEv;
+      const delIdx = e.target.dataset.delEv;
+      if (editIdx !== undefined) {
+        editingState.eventKey = selectedDateStr;
+        editingState.eventIdx = Number(editIdx);
+        renderEvents();
+      } else if (delIdx !== undefined && Array.isArray(state.events[selectedDateStr])) {
+        state.events[selectedDateStr].splice(Number(delIdx), 1);
+        editingState.eventKey = null;
+        editingState.eventIdx = null;
         saveState();
         renderCalendar();
       }
@@ -2237,8 +2475,17 @@
       state.schedule.forEach((row, rIdx) => {
         const tr = document.createElement('tr');
         const slotTd = document.createElement('td');
-        slotTd.innerHTML = `<strong>${escapeHtml(row.slot)}</strong>`;
+        const slotInp = document.createElement('input');
+        slotInp.type = 'text';
+        slotInp.className = 'w-130';
+        slotInp.value = row.slot || '';
+        slotInp.addEventListener('input', () => {
+          state.schedule[rIdx].slot = slotInp.value;
+          saveState();
+        });
+        slotTd.appendChild(slotInp);
         tr.appendChild(slotTd);
+
         for (let c = 0; c < 5; c++) {
           const td = document.createElement('td');
           const inp = document.createElement('input');
@@ -2269,14 +2516,51 @@
       tbody.innerHTML = state.workItems.length ? '' : '<tr><td colspan="6" class="empty-msg">Cap feina o examen registrat.</td></tr>';
       state.workItems.forEach(w => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${escapeHtml(w.title)}</td>
-          <td>${escapeHtml(w.subject)}</td>
-          <td><span class="pill">${escapeHtml(w.type)}</span></td>
-          <td><span class="pill">${escapeHtml(w.status)}</span></td>
-          <td>${escapeHtml(w.date)}</td>
-          <td><button class="icon-btn" data-del-work="${w.id}">&times;</button></td>
-        `;
+        if (String(editingState.work) === String(w.id)) {
+          tr.innerHTML = `
+            <td><input type="text" class="inline-edit edit-w-title" value="${escapeHtml(w.title)}" /></td>
+            <td><input type="text" class="w-130 inline-edit edit-w-subj" value="${escapeHtml(w.subject)}" /></td>
+            <td><input type="text" class="w-120 inline-edit edit-w-type" value="${escapeHtml(w.type)}" /></td>
+            <td><input type="text" class="w-120 inline-edit edit-w-status" value="${escapeHtml(w.status)}" /></td>
+            <td><input type="text" class="inline-edit edit-w-date" value="${escapeHtml(w.date)}" /></td>
+            <td>
+              <div class="row-actions">
+                <button class="mini-btn small-edit save-w-btn">Guardar</button>
+                <button class="mini-btn small-edit cancel-w-btn">Cancel·lar</button>
+              </div>
+            </td>
+          `;
+          tr.querySelector('.save-w-btn').addEventListener('click', () => {
+            const t = tr.querySelector('.edit-w-title').value.trim();
+            if (!t) return;
+            w.title = t;
+            w.subject = tr.querySelector('.edit-w-subj').value.trim();
+            w.type = tr.querySelector('.edit-w-type').value.trim() || 'Deures';
+            w.status = tr.querySelector('.edit-w-status').value.trim() || 'Sense començar';
+            w.date = tr.querySelector('.edit-w-date').value.trim();
+            editingState.work = null;
+            saveState();
+            renderWork();
+          });
+          tr.querySelector('.cancel-w-btn').addEventListener('click', () => {
+            editingState.work = null;
+            renderWork();
+          });
+        } else {
+          tr.innerHTML = `
+            <td>${escapeHtml(w.title)}</td>
+            <td>${escapeHtml(w.subject)}</td>
+            <td><span class="pill">${escapeHtml(w.type)}</span></td>
+            <td><span class="pill">${escapeHtml(w.status)}</span></td>
+            <td>${escapeHtml(w.date)}</td>
+            <td>
+              <div class="row-actions">
+                <button class="mini-btn small-edit" data-edit-work="${w.id}">Editar</button>
+                <button class="icon-btn" data-del-work="${w.id}">&times;</button>
+              </div>
+            </td>
+          `;
+        }
         tbody.appendChild(tr);
       });
     }
@@ -2298,9 +2582,14 @@
     });
 
     document.getElementById('work-body').addEventListener('click', e => {
+      const editId = e.target.dataset.editWork;
       const delId = e.target.dataset.delWork;
-      if (delId) {
+      if (editId) {
+        editingState.work = editId;
+        renderWork();
+      } else if (delId) {
         state.workItems = state.workItems.filter(x => String(x.id) !== delId);
+        if (String(editingState.work) === delId) editingState.work = null;
         saveState();
         renderWork();
       }
@@ -2311,12 +2600,45 @@
       tbody.innerHTML = state.subjects.length ? '' : '<tr><td colspan="4" class="empty-msg">Cap assignatura registrada.</td></tr>';
       state.subjects.forEach(s => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(s.name)}</strong></td>
-          <td><span class="pill">${escapeHtml(s.grade || '-')}</span></td>
-          <td>${escapeHtml(s.notes)}</td>
-          <td><button class="icon-btn" data-del-subj="${s.id}">&times;</button></td>
-        `;
+        if (String(editingState.subject) === String(s.id)) {
+          tr.innerHTML = `
+            <td><input type="text" class="inline-edit edit-s-name" value="${escapeHtml(s.name)}" /></td>
+            <td><input type="text" class="w-120 inline-edit edit-s-grade" value="${escapeHtml(s.grade || '')}" /></td>
+            <td><input type="text" class="grow inline-edit edit-s-notes" value="${escapeHtml(s.notes || '')}" /></td>
+            <td>
+              <div class="row-actions">
+                <button class="mini-btn small-edit save-s-btn">Guardar</button>
+                <button class="mini-btn small-edit cancel-s-btn">Cancel·lar</button>
+              </div>
+            </td>
+          `;
+          tr.querySelector('.save-s-btn').addEventListener('click', () => {
+            const n = tr.querySelector('.edit-s-name').value.trim();
+            if (!n) return;
+            s.name = n;
+            s.grade = tr.querySelector('.edit-s-grade').value.trim() || '-';
+            s.notes = tr.querySelector('.edit-s-notes').value.trim();
+            editingState.subject = null;
+            saveState();
+            renderSubjects();
+          });
+          tr.querySelector('.cancel-s-btn').addEventListener('click', () => {
+            editingState.subject = null;
+            renderSubjects();
+          });
+        } else {
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(s.name)}</strong></td>
+            <td><span class="pill">${escapeHtml(s.grade || '-')}</span></td>
+            <td>${escapeHtml(s.notes)}</td>
+            <td>
+              <div class="row-actions">
+                <button class="mini-btn small-edit" data-edit-subj="${s.id}">Editar</button>
+                <button class="icon-btn" data-del-subj="${s.id}">&times;</button>
+              </div>
+            </td>
+          `;
+        }
         tbody.appendChild(tr);
       });
     }
@@ -2336,9 +2658,14 @@
     });
 
     document.getElementById('subj-body').addEventListener('click', e => {
+      const editId = e.target.dataset.editSubj;
       const delId = e.target.dataset.delSubj;
-      if (delId) {
+      if (editId) {
+        editingState.subject = editId;
+        renderSubjects();
+      } else if (delId) {
         state.subjects = state.subjects.filter(x => String(x.id) !== delId);
+        if (String(editingState.subject) === delId) editingState.subject = null;
         saveState();
         renderSubjects();
       }
@@ -2350,11 +2677,36 @@
       state.cursData.forEach(d => {
         const li = document.createElement('li');
         li.className = 'list-item';
-        li.innerHTML = `
-          <span class="pill">${escapeHtml(d.label || 'Dada')}</span>
-          <span class="text">${escapeHtml(d.value)}</span>
-          <button class="icon-btn" data-del-cdata="${d.id}">&times;</button>
-        `;
+        if (String(editingState.cursData) === String(d.id)) {
+          li.innerHTML = `
+            <input type="text" class="w-180 inline-edit edit-cd-label" value="${escapeHtml(d.label || '')}" />
+            <input type="text" class="grow inline-edit edit-cd-val" value="${escapeHtml(d.value || '')}" />
+            <button class="mini-btn small-edit save-cd-btn">Guardar</button>
+            <button class="mini-btn small-edit cancel-cd-btn">Cancel·lar</button>
+          `;
+          li.querySelector('.save-cd-btn').addEventListener('click', () => {
+            const val = li.querySelector('.edit-cd-val').value.trim();
+            if (!val) return;
+            d.label = li.querySelector('.edit-cd-label').value.trim();
+            d.value = val;
+            editingState.cursData = null;
+            saveState();
+            renderCursData();
+          });
+          li.querySelector('.cancel-cd-btn').addEventListener('click', () => {
+            editingState.cursData = null;
+            renderCursData();
+          });
+        } else {
+          li.innerHTML = `
+            <span class="pill">${escapeHtml(d.label || 'Dada')}</span>
+            <span class="text">${escapeHtml(d.value)}</span>
+            <div class="row-actions">
+              <button class="mini-btn small-edit" data-edit-cdata="${d.id}">Editar</button>
+              <button class="icon-btn" data-del-cdata="${d.id}">&times;</button>
+            </div>
+          `;
+        }
         ul.appendChild(li);
       });
     }
@@ -2371,9 +2723,14 @@
     });
 
     document.getElementById('curs-data-list').addEventListener('click', e => {
+      const editId = e.target.dataset.editCdata;
       const delId = e.target.dataset.delCdata;
-      if (delId) {
+      if (editId) {
+        editingState.cursData = editId;
+        renderCursData();
+      } else if (delId) {
         state.cursData = state.cursData.filter(x => String(x.id) !== delId);
+        if (String(editingState.cursData) === delId) editingState.cursData = null;
         saveState();
         renderCursData();
       }
@@ -2388,12 +2745,46 @@
       items.forEach(r => {
         const li = document.createElement('li');
         li.className = `list-item ${r.done ? 'done' : ''}`;
-        li.innerHTML = `
-          <input type="checkbox" ${r.done ? 'checked' : ''} data-toggle-rot="${r.id}" />
-          <span class="pill">${escapeHtml(r.period)}</span>
-          <span class="text">${escapeHtml(r.text)}</span>
-          <button class="icon-btn" data-del-rot="${r.id}">&times;</button>
-        `;
+        if (String(editingState.routine) === String(r.id)) {
+          li.innerHTML = `
+            <select class="edit-rot-period">
+              <option value="Morning" ${r.period === 'Morning' ? 'selected' : ''}>Morning</option>
+              <option value="Night" ${r.period === 'Night' ? 'selected' : ''}>Night</option>
+              <option value="Altres" ${r.period === 'Altres' ? 'selected' : ''}>Altres</option>
+            </select>
+            <input type="text" class="grow inline-edit edit-rot-text" value="${escapeHtml(r.text)}" />
+            <button class="mini-btn small-edit save-rot-btn">Guardar</button>
+            <button class="mini-btn small-edit cancel-rot-btn">Cancel·lar</button>
+          `;
+          li.querySelector('.save-rot-btn').addEventListener('click', () => {
+            const val = li.querySelector('.edit-rot-text').value.trim();
+            if (!val) return;
+            const newPeriod = li.querySelector('.edit-rot-period').value;
+            r.text = val;
+            r.period = newPeriod;
+            editingState.routine = null;
+            saveState();
+            if (routineFilter !== 'Totes' && routineFilter !== newPeriod) {
+              setRoutineFilter(newPeriod);
+            } else {
+              renderRoutines();
+            }
+          });
+          li.querySelector('.cancel-rot-btn').addEventListener('click', () => {
+            editingState.routine = null;
+            renderRoutines();
+          });
+        } else {
+          li.innerHTML = `
+            <input type="checkbox" ${r.done ? 'checked' : ''} data-toggle-rot="${r.id}" />
+            <span class="pill">${escapeHtml(r.period)}</span>
+            <span class="text">${escapeHtml(r.text)}</span>
+            <div class="row-actions">
+              <button class="mini-btn small-edit" data-edit-rot="${r.id}">Editar</button>
+              <button class="icon-btn" data-del-rot="${r.id}">&times;</button>
+            </div>
+          `;
+        }
         ul.appendChild(li);
       });
     }
@@ -2410,14 +2801,21 @@
 
     document.getElementById('routine-list').addEventListener('click', e => {
       const toggleId = e.target.dataset.toggleRot;
+      const editId = e.target.dataset.editRot;
       const delId = e.target.dataset.delRot;
       if (toggleId) {
         const item = state.routines.find(x => String(x.id) === toggleId);
-        if (item) item.done = !item.done;
-        saveState();
+        if (item) {
+          item.done = !item.done;
+          saveState();
+          renderRoutines();
+        }
+      } else if (editId) {
+        editingState.routine = editId;
         renderRoutines();
       } else if (delId) {
         state.routines = state.routines.filter(x => String(x.id) !== delId);
+        if (String(editingState.routine) === delId) editingState.routine = null;
         saveState();
         renderRoutines();
       }
@@ -2439,14 +2837,51 @@
       tbody.innerHTML = filtered.length ? '' : '<tr><td colspan="6" class="empty-msg">Cap resultat amb aquests filtres.</td></tr>';
       filtered.forEach(c => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(c.title)}</strong></td>
-          <td><span class="pill">${escapeHtml(c.format)}</span></td>
-          <td><span class="pill">${escapeHtml(c.status)}</span></td>
-          <td>${escapeHtml(c.rating)}</td>
-          <td>${escapeHtml(c.platform)}</td>
-          <td><button class="icon-btn" data-del-cin="${c.id}">&times;</button></td>
-        `;
+        if (String(editingState.cinema) === String(c.id)) {
+          tr.innerHTML = `
+            <td><input type="text" class="inline-edit edit-cin-title" value="${escapeHtml(c.title)}" /></td>
+            <td><input type="text" class="w-120 inline-edit edit-cin-format" value="${escapeHtml(c.format)}" /></td>
+            <td><input type="text" class="w-130 inline-edit edit-cin-status" value="${escapeHtml(c.status)}" /></td>
+            <td><input type="text" class="w-120 inline-edit edit-cin-rating" value="${escapeHtml(c.rating)}" /></td>
+            <td><input type="text" class="w-130 inline-edit edit-cin-plat" value="${escapeHtml(c.platform)}" /></td>
+            <td>
+              <div class="row-actions">
+                <button class="mini-btn small-edit save-cin-btn">Guardar</button>
+                <button class="mini-btn small-edit cancel-cin-btn">Cancel·lar</button>
+              </div>
+            </td>
+          `;
+          tr.querySelector('.save-cin-btn').addEventListener('click', () => {
+            const t = tr.querySelector('.edit-cin-title').value.trim();
+            if (!t) return;
+            c.title = t;
+            c.format = tr.querySelector('.edit-cin-format').value.trim() || 'Pel·lícula';
+            c.status = tr.querySelector('.edit-cin-status').value.trim() || 'En la meva llista';
+            c.rating = tr.querySelector('.edit-cin-rating').value.trim() || 'Sense valorar';
+            c.platform = tr.querySelector('.edit-cin-plat').value.trim();
+            editingState.cinema = null;
+            saveState();
+            renderCinema();
+          });
+          tr.querySelector('.cancel-cin-btn').addEventListener('click', () => {
+            editingState.cinema = null;
+            renderCinema();
+          });
+        } else {
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(c.title)}</strong></td>
+            <td><span class="pill">${escapeHtml(c.format)}</span></td>
+            <td><span class="pill">${escapeHtml(c.status)}</span></td>
+            <td>${escapeHtml(c.rating)}</td>
+            <td>${escapeHtml(c.platform)}</td>
+            <td>
+              <div class="row-actions">
+                <button class="mini-btn small-edit" data-edit-cin="${c.id}">Editar</button>
+                <button class="icon-btn" data-del-cin="${c.id}">&times;</button>
+              </div>
+            </td>
+          `;
+        }
         tbody.appendChild(tr);
       });
     }
@@ -2471,9 +2906,14 @@
     });
 
     document.getElementById('cinema-body').addEventListener('click', e => {
+      const editId = e.target.dataset.editCin;
       const delId = e.target.dataset.delCin;
-      if (delId) {
+      if (editId) {
+        editingState.cinema = editId;
+        renderCinema();
+      } else if (delId) {
         state.cinema = state.cinema.filter(x => String(x.id) !== delId);
+        if (String(editingState.cinema) === delId) editingState.cinema = null;
         saveState();
         renderCinema();
       }
@@ -2491,19 +2931,57 @@
       items.forEach(f => {
         const div = document.createElement('div');
         div.className = 'recipe-card';
-        const linkHtml = isSafeUrl(f.inspo)
-          ? `<a class="link-accent" href="${escapeHtml(f.inspo)}" target="_blank" rel="noopener">Inspo</a>`
-          : '<span></span>';
-        div.innerHTML = `
-          <span class="pill">${escapeHtml(f.cat)}</span>
-          <h3>${escapeHtml(f.name)}</h3>
-          ${f.ingredients ? `<p class="recipe-text"><strong>Ingredients:</strong>\n${escapeHtml(f.ingredients)}</p>` : ''}
-          ${f.prep ? `<p class="recipe-text"><strong>Preparació:</strong>\n${escapeHtml(f.prep)}</p>` : ''}
-          <div class="recipe-footer">
-            ${linkHtml}
-            <button class="icon-btn" data-del-food="${f.id}">Eliminar</button>
-          </div>
-        `;
+        if (String(editingState.food) === String(f.id)) {
+          div.innerHTML = `
+            <input type="text" class="inline-edit edit-f-cat" value="${escapeHtml(f.cat)}" placeholder="Categoria (Food, Dolços, Begudes)" />
+            <input type="text" class="inline-edit edit-f-name" value="${escapeHtml(f.name)}" placeholder="Nom" />
+            <input type="url" class="inline-edit edit-f-inspo" value="${escapeHtml(f.inspo || '')}" placeholder="Enllaç inspo" />
+            <textarea class="inline-edit-area edit-f-ing" placeholder="Ingredients...">${escapeHtml(f.ingredients || '')}</textarea>
+            <textarea class="inline-edit-area edit-f-prep" placeholder="Preparació...">${escapeHtml(f.prep || '')}</textarea>
+            <div class="recipe-footer">
+              <button class="mini-btn small-edit save-f-btn">Guardar</button>
+              <button class="mini-btn small-edit cancel-f-btn">Cancel·lar</button>
+            </div>
+          `;
+          div.querySelector('.save-f-btn').addEventListener('click', () => {
+            const n = div.querySelector('.edit-f-name').value.trim();
+            if (!n) return;
+            const newCat = div.querySelector('.edit-f-cat').value.trim() || 'Food';
+            f.cat = newCat;
+            f.name = n;
+            f.inspo = div.querySelector('.edit-f-inspo').value.trim();
+            f.ingredients = div.querySelector('.edit-f-ing').value.trim();
+            f.prep = div.querySelector('.edit-f-prep').value.trim();
+            editingState.food = null;
+            saveState();
+            if (foodFilter !== 'Totes' && foodFilter !== newCat) {
+              setFoodFilter(newCat);
+            } else {
+              renderFood();
+            }
+          });
+          div.querySelector('.cancel-f-btn').addEventListener('click', () => {
+            editingState.food = null;
+            renderFood();
+          });
+        } else {
+          const linkHtml = isSafeUrl(f.inspo)
+            ? `<a class="link-accent" href="${escapeHtml(f.inspo)}" target="_blank" rel="noopener">Inspo</a>`
+            : '<span></span>';
+          div.innerHTML = `
+            <span class="pill">${escapeHtml(f.cat)}</span>
+            <h3>${escapeHtml(f.name)}</h3>
+            ${f.ingredients ? `<p class="recipe-text"><strong>Ingredients:</strong>\n${escapeHtml(f.ingredients)}</p>` : ''}
+            ${f.prep ? `<p class="recipe-text"><strong>Preparació:</strong>\n${escapeHtml(f.prep)}</p>` : ''}
+            <div class="recipe-footer">
+              ${linkHtml}
+              <div class="row-actions">
+                <button class="mini-btn small-edit" data-edit-food="${f.id}">Editar</button>
+                <button class="icon-btn" data-del-food="${f.id}">Eliminar</button>
+              </div>
+            </div>
+          `;
+        }
         grid.appendChild(div);
       });
     }
@@ -2526,9 +3004,14 @@
     });
 
     document.getElementById('food-grid').addEventListener('click', e => {
+      const editId = e.target.dataset.editFood;
       const delId = e.target.dataset.delFood;
-      if (delId) {
+      if (editId) {
+        editingState.food = editId;
+        renderFood();
+      } else if (delId) {
         state.food = state.food.filter(x => String(x.id) !== delId);
+        if (String(editingState.food) === delId) editingState.food = null;
         saveState();
         renderFood();
       }
@@ -2541,22 +3024,58 @@
       items.forEach(v => {
         const card = document.createElement('div');
         card.className = 'vision-card';
-        const imgHtml = isSafeUrl(v.img)
-          ? `<img src="${escapeHtml(v.img)}" alt="Vision">`
-          : '';
-        card.innerHTML = `
-          ${imgHtml}
-          <div class="vision-body">
-            <div class="vision-tags">
-              <span class="pill">${escapeHtml(v.tab)}</span>
-              <span class="pill">${escapeHtml(v.sub || 'General')}</span>
+        if (String(editingState.vision) === String(v.id)) {
+          card.innerHTML = `
+            <div class="vision-body">
+              <input type="text" class="inline-edit edit-v-tab" value="${escapeHtml(v.tab)}" placeholder="Pestanya (2027, Pinterest, Futuro)" />
+              <input type="text" class="inline-edit edit-v-sub" value="${escapeHtml(v.sub || '')}" placeholder="Subapartat" />
+              <input type="text" class="inline-edit edit-v-quote" value="${escapeHtml(v.quote || '')}" placeholder="Frase o propòsit" />
+              <input type="url" class="inline-edit edit-v-img" value="${escapeHtml(v.img || '')}" placeholder="URL imatge (opcional)" />
+              <div class="row-actions" style="margin-top:6px;">
+                <button class="mini-btn small-edit save-v-btn">Guardar</button>
+                <button class="mini-btn small-edit cancel-v-btn">Cancel·lar</button>
+              </div>
             </div>
-            <div class="vision-quote">${escapeHtml(v.quote || '')}</div>
-            <div style="margin-top:auto; text-align:right;">
-              <button class="icon-btn" data-del-vis="${v.id}">Eliminar</button>
+          `;
+          card.querySelector('.save-v-btn').addEventListener('click', () => {
+            const newTab = card.querySelector('.edit-v-tab').value.trim() || '2027';
+            const q = card.querySelector('.edit-v-quote').value.trim();
+            const im = card.querySelector('.edit-v-img').value.trim();
+            v.tab = newTab;
+            v.sub = card.querySelector('.edit-v-sub').value.trim() || 'General';
+            v.quote = q || 'Inspiració';
+            v.img = im;
+            editingState.vision = null;
+            saveState();
+            if (visionFilter !== 'Totes' && visionFilter !== newTab) {
+              setVisionFilter(newTab);
+            } else {
+              renderVision();
+            }
+          });
+          card.querySelector('.cancel-v-btn').addEventListener('click', () => {
+            editingState.vision = null;
+            renderVision();
+          });
+        } else {
+          const imgHtml = isSafeUrl(v.img)
+            ? `<img src="${escapeHtml(v.img)}" alt="Vision">`
+            : '';
+          card.innerHTML = `
+            ${imgHtml}
+            <div class="vision-body">
+              <div class="vision-tags">
+                <span class="pill">${escapeHtml(v.tab)}</span>
+                <span class="pill">${escapeHtml(v.sub || 'General')}</span>
+              </div>
+              <div class="vision-quote">${escapeHtml(v.quote || '')}</div>
+              <div class="row-actions" style="margin-top:auto; justify-content:flex-end;">
+                <button class="mini-btn small-edit" data-edit-vis="${v.id}">Editar</button>
+                <button class="icon-btn" data-del-vis="${v.id}">Eliminar</button>
+              </div>
             </div>
-          </div>
-        `;
+          `;
+        }
         grid.appendChild(card);
       });
     }
@@ -2580,9 +3099,14 @@
     });
 
     document.getElementById('vision-grid').addEventListener('click', e => {
+      const editId = e.target.dataset.editVis;
       const delId = e.target.dataset.delVis;
-      if (delId) {
+      if (editId) {
+        editingState.vision = editId;
+        renderVision();
+      } else if (delId) {
         state.vision = state.vision.filter(x => String(x.id) !== delId);
+        if (String(editingState.vision) === delId) editingState.vision = null;
         saveState();
         renderVision();
       }
@@ -2595,17 +3119,51 @@
       items.forEach(o => {
         const li = document.createElement('li');
         li.className = 'list-item';
-        const secretHtml = o.secret ? `<span class="secret-pill">${escapeHtml(o.secret)}</span>` : '';
-        const linkHtml = isSafeUrl(o.url)
-          ? `<a class="pill link-accent" href="${escapeHtml(o.url)}" target="_blank" rel="noopener">Obrir enllaç</a>`
-          : '';
-        li.innerHTML = `
-          <span class="pill">${escapeHtml(o.cat)}</span>
-          <span class="text"><strong>${escapeHtml(o.title)}</strong></span>
-          ${secretHtml}
-          ${linkHtml}
-          <button class="icon-btn" data-del-occ="${o.id}">&times;</button>
-        `;
+        if (String(editingState.occ) === String(o.id)) {
+          li.innerHTML = `
+            <input type="text" class="w-130 inline-edit edit-o-cat" value="${escapeHtml(o.cat)}" />
+            <input type="text" class="grow inline-edit edit-o-title" value="${escapeHtml(o.title)}" />
+            <input type="text" class="w-180 inline-edit edit-o-secret" value="${escapeHtml(o.secret || '')}" placeholder="Nota / usuari" />
+            <input type="url" class="w-180 inline-edit edit-o-url" value="${escapeHtml(o.url || '')}" placeholder="Enllaç" />
+            <button class="mini-btn small-edit save-o-btn">Guardar</button>
+            <button class="mini-btn small-edit cancel-o-btn">Cancel·lar</button>
+          `;
+          li.querySelector('.save-o-btn').addEventListener('click', () => {
+            const t = li.querySelector('.edit-o-title').value.trim();
+            if (!t) return;
+            const newCat = li.querySelector('.edit-o-cat').value.trim() || 'Apps/Webs';
+            o.cat = newCat;
+            o.title = t;
+            o.secret = li.querySelector('.edit-o-secret').value.trim();
+            o.url = li.querySelector('.edit-o-url').value.trim();
+            editingState.occ = null;
+            saveState();
+            if (occFilter !== 'Totes' && occFilter !== newCat) {
+              setOccFilter(newCat);
+            } else {
+              renderOcc();
+            }
+          });
+          li.querySelector('.cancel-o-btn').addEventListener('click', () => {
+            editingState.occ = null;
+            renderOcc();
+          });
+        } else {
+          const secretHtml = o.secret ? `<span class="secret-pill">${escapeHtml(o.secret)}</span>` : '';
+          const linkHtml = isSafeUrl(o.url)
+            ? `<a class="pill link-accent" href="${escapeHtml(o.url)}" target="_blank" rel="noopener">Obrir enllaç</a>`
+            : '';
+          li.innerHTML = `
+            <span class="pill">${escapeHtml(o.cat)}</span>
+            <span class="text"><strong>${escapeHtml(o.title)}</strong></span>
+            ${secretHtml}
+            ${linkHtml}
+            <div class="row-actions">
+              <button class="mini-btn small-edit" data-edit-occ="${o.id}">Editar</button>
+              <button class="icon-btn" data-del-occ="${o.id}">&times;</button>
+            </div>
+          `;
+        }
         ul.appendChild(li);
       });
     }
@@ -2627,9 +3185,14 @@
     });
 
     document.getElementById('occ-list').addEventListener('click', e => {
+      const editId = e.target.dataset.editOcc;
       const delId = e.target.dataset.delOcc;
-      if (delId) {
+      if (editId) {
+        editingState.occ = editId;
+        renderOcc();
+      } else if (delId) {
         state.occurrences = state.occurrences.filter(x => String(x.id) !== delId);
+        if (String(editingState.occ) === delId) editingState.occ = null;
         saveState();
         renderOcc();
       }
@@ -2647,11 +3210,12 @@
       renderWork();
       renderSubjects();
       renderCursData();
-      setRoutineFilter('Totes');
+      syncRoutineNav(routineFilter);
+      renderRoutines();
       renderCinema();
-      setFoodFilter('Totes');
-      setVisionFilter('Totes');
-      setOccFilter('Totes');
+      syncFilterWithSelect(foodFilter, 'data-food-filter', '#food-subnav', 'food-cat', renderFood);
+      syncFilterWithSelect(visionFilter, 'data-vision-filter', '#vision-subnav', 'vision-tab', renderVision);
+      syncFilterWithSelect(occFilter, 'data-occ-filter', '#occ-subnav', 'occ-cat', renderOcc);
     }
 
     enhanceSelects();
