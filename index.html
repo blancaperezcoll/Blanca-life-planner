@@ -4,82 +4,74 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Life planner</title>
-
-  <!-- Icona pròpia de la pestanya (favicon) i del mòbil -->
-  <meta name="theme-color" content="#7A2E3A" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Life planner" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%237A2E3A'/%3E%3Cpath d='M32 48s-15-9.2-15-20.2C17 21.8 21.8 18 26.8 18c3 0 4.5 1.8 5.2 3.1C32.7 19.8 34.2 18 37.2 18 42.2 18 47 21.8 47 27.8 47 38.8 32 48 32 48z' fill='%23FAF4F0'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%237A2E3A'/%3E%3Cpath d='M32 48s-15-9.2-15-20.2C17 21.8 21.8 18 26.8 18c3 0 4.5 1.8 5.2 3.1C32.7 19.8 34.2 18 37.2 18 42.2 18 47 21.8 47 27.8 47 38.8 32 48 32 48z' fill='%23FAF4F0'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Life%20planner%22%2C%22short_name%22%3A%22Life%20planner%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FAF4F0%22%2C%22theme_color%22%3A%22%237A2E3A%22%7D" />
-
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #FAF4F0;
+      --bg: #F6F1EA;
       --surface: #FFFDFB;
-      --surface-soft: #F6ECE6;
-      --pastel-blush: #F4E1E1;
-      --pastel-sage: #E6EFEA;
-      --pastel-sand: #F3EADF;
+      --surface-soft: #EFE7DC;
+      --text: #362729;
+      --text-muted: #7C6669;
       --accent: #7A2E3A;
       --accent-hover: #5E212B;
-      --accent-soft: #F2DFE2;
-      --text: #3A2E2E;
-      --text-muted: #7C6A6A;
-      --border: #E8DCD5;
-      --radius: 18px;
-      --shadow: 0 10px 30px rgba(122, 46, 58, 0.06);
-      --font-main: "Trebuchet MS", "Gill Sans", sans-serif;
+      --accent-soft: #E8C5CA;
+      --pastel-blush: #F7E3E4;
+      --pastel-sage: #E6EFE9;
+      --pastel-sand: #F3E8D8;
+      --border: #E5D9CC;
+      --shadow: 0 8px 24px rgba(122, 46, 58, 0.06);
+      --radius: 22px;
+      --font-main: 'Fredoka', system-ui, -apple-system, sans-serif;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: var(--font-main);
     }
 
     body {
       font-family: var(--font-main);
-      background: linear-gradient(135deg, #FAF4F0 0%, #F5EAE7 50%, #F2EDE7 100%);
+      background: linear-gradient(180deg, #F8F3EC 0%, #F2EAE0 100%);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
-      font-size: 0.98rem;
     }
 
     .app {
-      max-width: 1240px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 26px 20px 64px;
     }
 
-    /* Pantalla d'inici de sessió */
     .auth-screen {
       max-width: 440px;
-      margin: 48px auto;
-      background: rgba(255, 253, 251, 0.96);
+      margin: 56px auto;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 30px 28px;
+      border-radius: var(--radius);
+      padding: 32px 28px;
       box-shadow: var(--shadow);
+      text-align: center;
     }
 
     .auth-screen h1 {
-      font-size: 2rem;
+      font-size: 2.3rem;
       color: var(--accent);
       margin-bottom: 6px;
     }
 
     .auth-sub {
-      font-size: 0.92rem;
       color: var(--text-muted);
-      margin-bottom: 18px;
+      font-size: 0.94rem;
+      margin-bottom: 20px;
     }
 
     .auth-modes {
       display: flex;
+      justify-content: center;
       gap: 8px;
       margin-bottom: 18px;
     }
@@ -88,15 +80,16 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      text-align: left;
     }
 
     .auth-error {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--pastel-blush);
-      padding: 8px 12px;
+      color: #9e2a3b;
+      background: #fdecef;
+      border: 1px solid #f5c2ca;
       border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
       display: none;
     }
 
@@ -110,18 +103,17 @@
 
     .planner-shell.active {
       display: block;
-      animation: fadeIn 0.22s ease;
     }
 
     header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 20px;
-      padding: 20px 26px;
-      background: rgba(255, 253, 251, 0.95);
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding: 18px 24px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
@@ -129,68 +121,52 @@
 
     .brand h1 {
       font-family: var(--font-main);
-      font-size: 2.2rem;
+      font-size: 2.25rem;
       font-weight: 700;
       color: var(--accent);
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
       line-height: 1.1;
     }
 
     .brand p {
-      font-family: var(--font-main);
-      font-size: 0.95rem;
       color: var(--text-muted);
-      margin-top: 4px;
+      font-size: 0.92rem;
+      margin-top: 2px;
     }
 
     .header-actions {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .user-badge {
       font-size: 0.84rem;
       font-weight: 700;
       color: var(--text);
-      background: var(--surface-soft);
+      background: var(--pastel-sand);
       border: 1px solid var(--border);
-      padding: 6px 13px;
+      padding: 5px 12px;
       border-radius: 999px;
     }
 
     .save-badge {
-      font-family: var(--font-main);
-      font-size: 0.82rem;
+      font-size: 0.84rem;
+      font-weight: 700;
       color: var(--accent);
-      background: var(--accent-soft);
+      background: var(--pastel-blush);
       padding: 6px 14px;
       border-radius: 999px;
-      font-weight: 700;
     }
 
-    /* Tots els apartats principals en una sola línia */
     .main-nav {
       display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 22px;
+      gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
       scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
-    }
-
-    .main-nav::-webkit-scrollbar {
-      height: 6px;
-    }
-
-    .main-nav::-webkit-scrollbar-thumb {
-      background: var(--border);
-      border-radius: 999px;
     }
 
     .tab-btn {
@@ -357,6 +333,7 @@
     }
 
     input[type="text"],
+    input[type="email"],
     input[type="password"],
     input[type="url"],
     textarea {
@@ -377,7 +354,6 @@
       box-shadow: 0 0 0 3px rgba(122, 46, 58, 0.14);
     }
 
-    /* Desplegables personalitzats pastel + granat */
     .native-select-hidden {
       display: none !important;
     }
@@ -824,10 +800,9 @@
 </head>
 <body>
   <div class="app">
-    <!-- PANTALLA D'INICI DE SESSIÓ I REGISTRE -->
     <div class="auth-screen" id="auth-screen">
       <h1>Life planner</h1>
-      <p class="auth-sub">Inicia sessió o crea un compte per tenir el teu espai separat.</p>
+      <p class="auth-sub">Inicia sessió o crea un compte amb correu per sincronitzar les dades al núvol.</p>
 
       <div class="auth-modes">
         <button type="button" class="mini-btn active-mode" id="mode-login-btn">Iniciar sessió</button>
@@ -835,14 +810,13 @@
       </div>
 
       <form class="auth-form" id="auth-form">
-        <input type="text" id="auth-username" placeholder="Nom d'usuari..." autocomplete="username" />
-        <input type="password" id="auth-password" placeholder="Contrasenya..." autocomplete="current-password" />
+        <input type="email" id="auth-email" placeholder="Correu electrònic..." autocomplete="email" />
+        <input type="password" id="auth-password" placeholder="Contrasenya (mínim 6 caràcters)..." autocomplete="current-password" />
         <div class="auth-error" id="auth-error"></div>
         <button type="submit" class="primary" id="auth-submit-btn">Entrar</button>
       </form>
     </div>
 
-    <!-- APLICACIÓ PRINCIPAL -->
     <div class="planner-shell" id="planner-shell">
       <header>
         <div class="brand">
@@ -850,9 +824,9 @@
           <p id="today-label">Avui</p>
         </div>
         <div class="header-actions">
-          <span class="user-badge" id="current-user-badge">Usuari</span>
+          <span class="user-badge" id="current-user-badge">Compte</span>
           <button class="mini-btn" id="toggle-sections-btn">+ / − Apartats</button>
-          <span class="save-badge" id="save-status">Guardat automàtic</span>
+          <span class="save-badge" id="save-status">Sincronitzat al núvol</span>
           <button class="mini-btn" id="logout-btn">Tancar sessió</button>
         </div>
       </header>
@@ -876,10 +850,8 @@
         <div class="sections-manage-list" id="sections-manage-list"></div>
       </div>
 
-      <!-- TOTS ELS APARTATS EN UNA SOLA LÍNIA -->
       <nav class="main-nav" id="main-nav" aria-label="Apartats principals"></nav>
 
-      <!-- HOME -->
       <section id="home" class="section active">
         <div class="subnav" id="home-subnav">
           <button class="subtab-btn active" data-home-sub="overview">Avui i calendari</button>
@@ -948,7 +920,6 @@
         </div>
       </section>
 
-      <!-- EL MEU CURS 2026-2027 -->
       <section id="curs" class="section">
         <div class="subnav" id="curs-subnav">
           <button class="subtab-btn active" data-curs-sub="horari">Horari</button>
@@ -1057,7 +1028,6 @@
         </div>
       </section>
 
-      <!-- RUTINES -->
       <section id="rutines" class="section">
         <div class="subnav" id="rutines-subnav">
           <button class="subtab-btn active" data-routine-filter="Totes">Totes</button>
@@ -1081,7 +1051,6 @@
         </div>
       </section>
 
-      <!-- CINEMA -->
       <section id="cinema" class="section">
         <div class="card">
           <h2>Cinema</h2>
@@ -1144,7 +1113,6 @@
         </div>
       </section>
 
-      <!-- FOOD -->
       <section id="food" class="section">
         <div class="subnav" id="food-subnav">
           <button class="subtab-btn active" data-food-filter="Totes">Totes</button>
@@ -1173,7 +1141,6 @@
         </div>
       </section>
 
-      <!-- VISION BOARD -->
       <section id="vision" class="section">
         <div class="subnav" id="vision-subnav">
           <button class="subtab-btn active" data-vision-filter="Totes">Totes</button>
@@ -1203,7 +1170,6 @@
         </div>
       </section>
 
-      <!-- OCCORRENCES -->
       <section id="occorrences" class="section">
         <div class="subnav" id="occ-subnav">
           <button class="subtab-btn active" data-occ-filter="Totes">Totes</button>
@@ -1216,7 +1182,7 @@
         <div class="card">
           <h2>Occorrences</h2>
           <p class="helper-note">
-            Nota: les dades es guarden al navegador en local per a cada usuari; evita guardar-hi informació bancària o massa sensible.
+            Nota: les dades se sincronitzen al teu compte al núvol; evita guardar-hi informació bancària o contrasenyes molt sensibles.
           </p>
           <div class="input-row">
             <select id="occ-cat">
@@ -1226,7 +1192,7 @@
               <option value="Reels">Reels</option>
             </select>
             <input type="text" id="occ-title" class="grow" placeholder="Servei, article, idea o títol..." />
-            <input type="text" id="occ-secret" placeholder="Usuari / contrasenya (opcional)" class="w-200" />
+            <input type="text" id="occ-secret" placeholder="Usuari / nota (opcional)" class="w-200" />
             <input type="url" id="occ-url" placeholder="Enllaç (opcional)" class="w-180" />
             <button class="primary" id="add-occ-btn">Afegir</button>
           </div>
@@ -1238,9 +1204,24 @@
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
   <script>
-    const USERS_KEY = 'life_planner_2027_users_v1';
-    const SESSION_KEY = 'life_planner_2027_session_v1';
+    const firebaseConfig = {
+      apiKey: "AIzaSyAe1vktQULWdVP0EI3lVZoq9Y6ibW0P0kw",
+      authDomain: "life-planner-28cf0.firebaseapp.com",
+      projectId: "life-planner-28cf0",
+      storageBucket: "life-planner-28cf0.firebasestorage.app",
+      messagingSenderId: "693170680822",
+      appId: "1:693170680822:web:ec63d64be70f9902214dd7",
+      measurementId: "G-41Y8EYKBMP"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
 
     const BUILTIN_SECTIONS = [
       { id: 'home', label: 'Home' },
@@ -1254,6 +1235,8 @@
 
     let authMode = 'login';
     let currentUser = null;
+    let unsubscribeDoc = null;
+    let isApplyingRemoteSnapshot = false;
     let activeTabId = 'home';
     let routineFilter = 'Totes';
     let foodFilter = 'Totes';
@@ -1263,98 +1246,257 @@
     function createDefaultState() {
       return {
         hiddenBuiltin: [],
-        customSections: [],
+        customSections: [
+          {
+            id: 'custom_shopping_botigues',
+            title: 'Shopping & Botigues',
+            type: 'notes',
+            items: [
+              { id: 9001, text: 'Botigues: Amazon, Shein, Bershka, Stradivarius, Pull&Bear', url: 'https://www.amazon.es', done: false },
+              { id: 9002, text: 'Apartats Shopping: Clothes, Shoes, Self-Care', url: '', done: false }
+            ]
+          },
+          {
+            id: 'custom_reels',
+            title: 'Reels',
+            type: 'notes',
+            items: [
+              { id: 9003, text: 'Reel 1: instagram.com/reel/DveUR_PaM8E7/', url: 'https://www.instagram.com/reel/DveUR_PaM8E7/', done: false },
+              { id: 9004, text: 'Reel 2: instagram.com/reel/DveU66iaMRnA/', url: 'https://www.instagram.com/reel/DveU66iaMRnA/', done: false },
+              { id: 9005, text: 'Reel 3: instagram.com/reel/DveWog6nSnX/', url: 'https://www.instagram.com/reel/DveWog6nSnX/', done: false },
+              { id: 9006, text: 'Reel 4: instagram.com/reel/DyeDG28Hg0L/', url: 'https://www.instagram.com/reel/DyeDG28Hg0L/', done: false },
+              { id: 9007, text: 'Reel 5: play.google.com/store/apps/details?id=app.whispp', url: 'https://play.google.com/store/apps/details?id=app.whispp', done: false },
+              { id: 9008, text: 'Reel 6: instagram.com/reel/DBVVx7B15UJ/', url: 'https://www.instagram.com/reel/DBVVx7B15UJ/', done: false }
+            ]
+          }
+        ],
         homeTasks: [
-          { id: 1, text: 'Revisar el calendari i tasques del dia', tag: 'General', done: false }
+          { id: 101, text: 'Deures economia', tag: 'Curs', done: false }
         ],
         reminders: [
-          { id: 1, text: 'Journal 2027', done: false }
+          { id: 201, text: 'Comprar necesser + cabell (Xinos)', done: false },
+          { id: 202, text: 'Journal 2027', done: false }
         ],
         quickLinks: [
-          { id: 1, name: 'Amazon', url: 'https://www.amazon.es' }
+          { id: 301, name: 'Amazon', url: 'https://www.amazon.es' }
         ],
         schedule: [
-          { slot: '08:00 - 09:00', days: ['', '', '', '', ''] },
-          { slot: '09:00 - 10:00', days: ['', '', '', '', ''] },
-          { slot: '10:00 - 11:00', days: ['', '', '', '', ''] }
+          { slot: '08:00 - 09:00', days: ['Català', 'Matemàtiques', 'Educació Física', 'Català', 'Projecte de Recerca'] },
+          { slot: '09:00 - 10:00', days: ['Socials', 'Anglès', 'Educació Física', 'Castellà', 'Anglès'] },
+          { slot: '10:00 - 11:00', days: ['Tutoria', 'Economia', 'Matemàtiques', 'Economia', 'Economia'] },
+          { slot: '11:00 - 11:30', days: ['PATI', 'PATI', 'PATI', 'PATI', 'PATI'] },
+          { slot: '11:30 - 12:30', days: ['Digitalització', 'Castellà', 'Socials', 'Digitalització', 'Cultura i Valors'] },
+          { slot: '12:30 - 13:30', days: ['Matemàtiques', 'Català', 'Digitalització', 'Matemàtiques', 'Emprenedoria'] },
+          { slot: '13:30 - 14:30', days: ['Emprenedoria', 'Socials', 'Emprenedoria', 'Anglès', 'Anglès'] }
         ],
-        workItems: [],
-        subjects: [],
-        cursData: [],
-        events: {},
+        workItems: [
+          { id: 401, title: 'Exercici U4', subject: 'Economia', type: 'Deures', status: 'Sense començar', date: '08/01/2027 · pg 73 ex 8-10 / pg 75 ex 13,15,18-19 / pg 80 ex 1-5 / pg 77 test' },
+          { id: 402, title: 'Eines econòmiques', subject: 'Economia', type: 'Entrega', status: 'Sense començar', date: '12/01/2027 · llegir pg 74,75 / investiga a.h.r / Qüestions a-4' },
+          { id: 403, title: 'Examen sistemes U3', subject: 'Matemàtiques', type: 'Examen', status: 'Sense començar', date: '14/01/2027 · A partir del punt 5' },
+          { id: 404, title: 'Palabras Entremezcladas', subject: 'Castellà', type: 'Examen', status: 'Sense començar', date: '15/01/2027' },
+          { id: 405, title: 'Examen U4', subject: 'Economia', type: 'Examen', status: 'Sense començar', date: '19/01/2027' },
+          { id: 406, title: 'Exercici U5', subject: 'Socials', type: 'Deures', status: 'En progrés', date: '11/01/2027 · pg 110 ex 1,2,4,5 / pg 112 ex 1,2 / pg 113 ex 3,4' },
+          { id: 407, title: 'Presentació socials', subject: 'Socials', type: 'Deures', status: 'Fet', date: '22/09/2026 · Curs en grup resumint les pàgines 20, 21 i 22' },
+          { id: 408, title: 'Dossier conte', subject: 'Català', type: 'Entrega', status: 'Fet', date: '03/12/2026 · textos literaris' },
+          { id: 409, title: 'Examen U3', subject: 'Matemàtiques', type: 'Examen', status: 'Fet', date: '09/12/2026' },
+          { id: 410, title: 'Dossier apunts U1-3', subject: 'Matemàtiques', type: 'Entrega', status: 'Fet', date: '10/12/2026 · Nota: 8' },
+          { id: 411, title: 'Experiment econòmic pg 60', subject: 'Economia', type: 'Entrega', status: 'Fet', date: '01/12/2026 · Nota: 9,1' },
+          { id: 412, title: 'Examen dossier 3r', subject: 'Anglès', type: 'Examen', status: 'Fet', date: '03/12/2026 · Nota: 9,8' },
+          { id: 413, title: 'Examen U2', subject: 'Economia', type: 'Examen', status: 'Fet', date: '04/12/2026 · Nota: 8,66' },
+          { id: 414, title: 'Test concurs', subject: 'Castellà', type: 'Entrega', status: 'En progrés', date: '17/12/2026' },
+          { id: 415, title: 'Entregar introducció', subject: 'Projecte de Recerca', type: 'Entrega', status: 'Fet', date: '18/12/2026' }
+        ],
+        subjects: [
+          { id: 501, name: 'Català', grade: '-', notes: 'Classe i apunts del curs' },
+          { id: 502, name: 'Castellà', grade: '-', notes: 'Classe i apunts del curs' },
+          { id: 503, name: 'Anglès', grade: '9,8', notes: 'Examen dossier 3r i workbook' },
+          { id: 504, name: 'Matemàtiques', grade: '8', notes: 'Dossier apunts U1-3 i sistemes' },
+          { id: 505, name: 'Socials', grade: '8,4', notes: 'Exàmens U3 i presentacions' },
+          { id: 506, name: 'Economia', grade: '9,1', notes: 'Experiment econòmic, examen U2 (8,66) i exercicis' },
+          { id: 507, name: 'Digitalització', grade: '-', notes: 'Classe i pràctiques' },
+          { id: 508, name: 'Emprenedoria', grade: '-', notes: 'Apunts i activitats' },
+          { id: 509, name: 'Tutoria', grade: '-', notes: 'Seguiment del curs' },
+          { id: 510, name: 'Cultura i Valors', grade: '-', notes: 'Classe del curs' },
+          { id: 511, name: 'Projecte de Recerca', grade: '-', notes: 'Seguiment del projecte' },
+          { id: 512, name: 'Educació Física', grade: '-', notes: 'Sessió pràctica' },
+          { id: 513, name: 'AulaEina', grade: '-', notes: 'Recursos i tasques' }
+        ],
+        cursData: [
+          { id: 601, label: 'Remei Cano (bmtayurr)', value: 'rcano@institutenargues.cat' },
+          { id: 602, label: 'Marina Roig (xiqfbw)', value: 'mroig@institutenargues.cat' },
+          { id: 603, label: 'Laura Zamora (53pnyyk)', value: 'lzamora@institutenargues.cat' },
+          { id: 604, label: 'Marina Ferrer (g5ox2ue)', value: 'mferrer@institutenargues.cat' },
+          { id: 605, label: 'David Prat', value: 'dprat@institutenargues.cat' },
+          { id: 606, label: 'Lourdes Barna', value: 'lbarna@institutenargues.cat' },
+          { id: 607, label: 'Meritxell Roig', value: 'mroig60@institutenargues.cat' },
+          { id: 608, label: 'Jordi Coma', value: 'jcoma@institutenargues.cat' },
+          { id: 609, label: 'Sonia Costa', value: 'scosta@institutenargues.cat' }
+        ],
+        events: {
+          '2027-01-08': ['Exercici U4'],
+          '2027-01-11': ['Exercici U5'],
+          '2027-01-12': ['Eines econòmiques'],
+          '2027-01-14': ['Examen sistemes U3'],
+          '2027-01-15': ['Palabras Entremezcladas'],
+          '2027-01-19': ['Examen U4']
+        },
         routines: [
-          { id: 1, period: 'Morning', text: 'SkinCare', done: false },
-          { id: 2, period: 'Night', text: 'Journal', done: false }
+          { id: 701, period: 'Morning', text: 'Colònia', done: false },
+          { id: 702, period: 'Morning', text: 'Joies', done: false },
+          { id: 703, period: 'Morning', text: 'SkinCare', done: false },
+          { id: 704, period: 'Night', text: 'Preparar maleta', done: true },
+          { id: 705, period: 'Night', text: 'Preparar roba', done: true },
+          { id: 706, period: 'Night', text: 'Perfumar roba', done: true },
+          { id: 707, period: 'Night', text: 'Oli cabells', done: true },
+          { id: 708, period: 'Night', text: 'SkinCare', done: true },
+          { id: 709, period: 'Night', text: 'Crema hidratant', done: true },
+          { id: 710, period: 'Night', text: 'Journal', done: true },
+          { id: 711, period: 'Altres', text: 'Pantalons partit', done: true },
+          { id: 712, period: 'Altres', text: 'Samarreta partit', done: true },
+          { id: 713, period: 'Altres', text: 'Kendo', done: true },
+          { id: 714, period: 'Altres', text: 'Polo', done: true },
+          { id: 715, period: 'Altres', text: 'Samarreta trepa', done: true },
+          { id: 716, period: 'Altres', text: 'Equipació', done: true },
+          { id: 717, period: 'Altres', text: 'Dutxa · Tovallola cos', done: true },
+          { id: 718, period: 'Altres', text: 'Dutxa · Tovallola cap', done: true },
+          { id: 719, period: 'Altres', text: 'Xampú peus', done: true },
+          { id: 720, period: 'Altres', text: 'Gel pie', done: true }
         ],
-        cinema: [],
-        food: [],
-        vision: [],
-        occurrences: []
+        cinema: [
+          { id: 801, title: 'El quarterback y yo (sidebend)', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Prime Video' },
+          { id: 802, title: 'Culpa mía', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Prime Video' },
+          { id: 803, title: 'Culpa tuya', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Prime Video' },
+          { id: 804, title: 'A pesar de ti', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Prime Video · Movistar' },
+          { id: 805, title: 'Love me love me', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Prime Video' },
+          { id: 806, title: 'The Last Sunrise', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Prime Video' },
+          { id: 807, title: "A Dog's Perfect Christmas", format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Netflix' },
+          { id: 808, title: 'Mi año en Oxford', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Netflix' },
+          { id: 809, title: 'Culpa nuestra', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Prime Video' },
+          { id: 810, title: 'Los juegos del hambre', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Movistar' },
+          { id: 811, title: 'You-roz', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Prime Video' },
+          { id: 812, title: 'El corredor del laberinto', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Disney + · Netflix · PV' },
+          { id: 813, title: 'Camp Rock 2', format: 'Pel·lícula', status: 'Terminada', rating: '★★★★★', platform: 'Disney +' },
+          { id: 814, title: 'Fall for Me', format: 'Pel·lícula', status: 'Abandonada', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 815, title: 'Stack Shack', format: 'Pel·lícula', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 816, title: 'Sunset Kiss', format: 'Pel·lícula', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 817, title: 'The Intricated Naddella', format: 'Pel·lícula', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 818, title: 'Titan', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 819, title: 'Tell me lon', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Disney +' },
+          { id: 820, title: 'Cruel Summer', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Prime Video' },
+          { id: 821, title: 'Los Bridgerton', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 822, title: 'Normal People', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Prime Video' },
+          { id: 823, title: '13 Reasons Why', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 824, title: 'Un Mundo Diferente', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 825, title: 'Pubertat', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Prime Video' },
+          { id: 826, title: 'More Than a Kiss', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 827, title: 'El Amor de tu Vida', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 828, title: 'Your Heart Will Be Broken', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 829, title: '40 Dates and 40 Nights', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Prime Video' },
+          { id: 830, title: 'The 100', format: 'Sèrie', status: 'Mirant', rating: 'Sense valorar', platform: 'Prime Video' },
+          { id: 831, title: 'Outlander', format: 'Sèrie', status: 'En la meva llista', rating: 'Sense valorar', platform: 'Netflix' },
+          { id: 832, title: 'One tree hill', format: 'Sèrie', status: 'Terminada', rating: '★★★★', platform: 'Prime Video' },
+          { id: 833, title: 'Summertime', format: 'Sèrie', status: 'Terminada', rating: '★★★★', platform: 'Netflix' },
+          { id: 834, title: 'Blood & Water', format: 'Sèrie', status: 'Terminada', rating: '★★★★', platform: 'Netflix' },
+          { id: 835, title: 'The Vampire Diaries', format: 'Sèrie', status: 'Terminada', rating: '★★★★★', platform: 'Prime Video' }
+        ],
+        food: [
+          {
+            id: 951,
+            cat: 'Food',
+            name: 'Pizza "rápida"',
+            inspo: 'https://www.instagram.com/roo_krets/',
+            ingredients: '• 500g farina per pizzes\n• 310g aigua\n• 10g oli oliva\n• 10g sal',
+            prep: '1. Barreja-ho tot en un bol\n2. Integra-ho tot fins que quedi perfectament amassat\n3. Deixa reposar 1h\n4. Allisa-ho (mirar vídeo)\n5. Divideix-la en boles depenent de la mida de la pizza (2-3)\n6. Deixa-les en un tupper amb una mica de farina\n7. Deixa reposar 1-2h\n8. Preescalfa el forn a màxima potència 20min\n9. Posa farina a la zona de preparació\n10. Aplasta la massa pel mig respectant els bordes\n11. Estira-la bé i fes petits forats amb la forquilla\n12. Col·loca-la directament sobre el terra del forn 2min\n13. Dona-li la volta (cap per avall) i deixa-la 1min\n14. Treu la massa i passa-la a una plata reixada\n15. Posa-la al forn 5min\n16. Posa-la al forn 3min'
+          },
+          {
+            id: 952,
+            cat: 'Food',
+            name: 'Pizza',
+            inspo: 'https://www.instagram.com/roo_krets/',
+            ingredients: '• 450 g farina de força\n• 190 g farina comú\n• 435 g aigua\n• 20 g d’oli d’oliva\n• 7 g sucre\n• 10 g sal\n• 0,5 g de llevadura',
+            prep: '1. Barrejar-ho tot uniformement en un bol\n2. Estirar-la pels costats\n3. Doblar-la per la meitat\n4. Deixar-ho a la nevera 12-16 h\n5. Has de veure que s’ha amassat\n6. Formar 4 boles de 150 g\n7. Posar farina en un tupper i deixar-les reposar 3 h\n8. Preparar la pizza'
+          },
+          { id: 953, cat: 'Dolços', name: 'Pasta lottus', inspo: '', ingredients: '', prep: '' },
+          { id: 954, cat: 'Dolços', name: 'Boles cookie dought', inspo: '', ingredients: '', prep: '' },
+          { id: 955, cat: 'Dolços', name: 'Bol de creps', inspo: '', ingredients: '', prep: '' },
+          { id: 956, cat: 'Dolços', name: 'Crema kinder', inspo: '', ingredients: '', prep: '' },
+          { id: 957, cat: 'Dolços', name: 'Cookie Dough', inspo: '', ingredients: '', prep: '' },
+          { id: 958, cat: 'Dolços', name: 'Cookie Brownie', inspo: '', ingredients: '', prep: '' },
+          { id: 959, cat: 'Dolços', name: 'Mini chips ahoy', inspo: '', ingredients: '', prep: '' },
+          { id: 960, cat: 'Dolços', name: 'Crumb3 cookies', inspo: '', ingredients: '', prep: '' },
+          { id: 961, cat: 'Dolços', name: 'Nutella pie', inspo: '', ingredients: '', prep: '' },
+          { id: 962, cat: 'Begudes', name: 'UHT (despertador, desinflamant, fibra i vitamines)', inspo: '', ingredients: '', prep: '' }
+        ],
+        vision: [
+          { id: 1001, tab: '2027', sub: 'Me', quote: '2026 IS MY YEAR', img: '' },
+          { id: 1002, tab: '2027', sub: 'General', quote: 'SOCIABLE', img: '' },
+          { id: 1003, tab: '2027', sub: 'Me', quote: 'HAPPY MIND HAPPY LIFE', img: '' },
+          { id: 1004, tab: 'Pinterest', sub: 'Me', quote: 'TRUST AND DISCIPLINE', img: '' },
+          { id: 1005, tab: 'Pinterest', sub: 'Me', quote: 'I KNOW WHAT I WANT AND I\'M GONNA GET IT', img: '' },
+          { id: 1006, tab: 'Futuro', sub: 'House', quote: 'Exterior · Bedroom · Bathroom · Livingroom · Kitchen · Studio · Larder · Wash house · Dressing room', img: '' },
+          { id: 1007, tab: 'Futuro', sub: 'Me', quote: 'Futuro · Me', img: '' }
+        ],
+        occurrences: [
+          { id: 1101, cat: 'Apps/Webs', title: 'Apps/Webs', secret: '', url: '' },
+          { id: 1102, cat: 'Shopping', title: 'Regals', secret: '', url: '' },
+          { id: 1103, cat: 'Contrasenyes', title: 'Contrasenyes', secret: '', url: '' },
+          { id: 1104, cat: 'Shopping', title: 'Shopping · Botigues', secret: 'Amazon · Shein · Bershka · Stradivarius · Pull&Bear', url: '' },
+          { id: 1105, cat: 'Shopping', title: 'Shopping · Seccions', secret: 'Clothes (Inspo, Stradivarius, Bershka) · Shoes (Bershka) · Self-Care', url: '' },
+          { id: 1106, cat: 'Reels', title: 'Reel 1', secret: 'Instagram', url: 'https://www.instagram.com/reel/DveUR_PaM8E7/' },
+          { id: 1107, cat: 'Reels', title: 'Reel 2', secret: 'Instagram', url: 'https://www.instagram.com/reel/DveU66iaMRnA/' },
+          { id: 1108, cat: 'Reels', title: 'Reel 3', secret: 'Instagram', url: 'https://www.instagram.com/reel/DveWog6nSnX/' },
+          { id: 1109, cat: 'Reels', title: 'Reel 4', secret: 'Instagram', url: 'https://www.instagram.com/reel/DyeDG28Hg0L/' },
+          { id: 1110, cat: 'Reels', title: 'Reel 5 · whispp', secret: 'Google Play', url: 'https://play.google.com/store/apps/details?id=app.whispp' },
+          { id: 1111, cat: 'Reels', title: 'Reel 6', secret: 'Instagram', url: 'https://www.instagram.com/reel/DBVVx7B15UJ/' }
+        ]
       };
     }
 
-    function getUsersStore() {
-      try {
-        const raw = localStorage.getItem(USERS_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveUsersStore(users) {
-      try {
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      } catch (e) {}
-    }
-
-    function userDataKey(username) {
-      return `life_planner_2027_data_${encodeURIComponent(username.toLowerCase())}`;
-    }
-
-    function loadUserState(username) {
+    function normalizePlannerData(p) {
       const fb = createDefaultState();
-      try {
-        const raw = localStorage.getItem(userDataKey(username));
-        if (!raw) return fb;
-        const p = JSON.parse(raw);
-        return {
-          hiddenBuiltin: Array.isArray(p.hiddenBuiltin) ? p.hiddenBuiltin : [],
-          customSections: Array.isArray(p.customSections) ? p.customSections : [],
-          homeTasks: Array.isArray(p.homeTasks) ? p.homeTasks : fb.homeTasks,
-          reminders: Array.isArray(p.reminders) ? p.reminders : fb.reminders,
-          quickLinks: Array.isArray(p.quickLinks) ? p.quickLinks : fb.quickLinks,
-          schedule: Array.isArray(p.schedule) ? p.schedule : fb.schedule,
-          workItems: Array.isArray(p.workItems) ? p.workItems : fb.workItems,
-          subjects: Array.isArray(p.subjects) ? p.subjects : fb.subjects,
-          cursData: Array.isArray(p.cursData) ? p.cursData : fb.cursData,
-          events: p.events && typeof p.events === 'object' ? p.events : {},
-          routines: Array.isArray(p.routines) ? p.routines : fb.routines,
-          cinema: Array.isArray(p.cinema) ? p.cinema : fb.cinema,
-          food: Array.isArray(p.food) ? p.food : fb.food,
-          vision: Array.isArray(p.vision) ? p.vision : fb.vision,
-          occurrences: Array.isArray(p.occurrences) ? p.occurrences : fb.occurrences
-        };
-      } catch (e) {
-        return fb;
-      }
+      if (!p || typeof p !== 'object') return fb;
+      return {
+        hiddenBuiltin: Array.isArray(p.hiddenBuiltin) ? p.hiddenBuiltin : [],
+        customSections: Array.isArray(p.customSections) ? p.customSections : [],
+        homeTasks: Array.isArray(p.homeTasks) ? p.homeTasks : fb.homeTasks,
+        reminders: Array.isArray(p.reminders) ? p.reminders : fb.reminders,
+        quickLinks: Array.isArray(p.quickLinks) ? p.quickLinks : fb.quickLinks,
+        schedule: Array.isArray(p.schedule) ? p.schedule : fb.schedule,
+        workItems: Array.isArray(p.workItems) ? p.workItems : fb.workItems,
+        subjects: Array.isArray(p.subjects) ? p.subjects : fb.subjects,
+        cursData: Array.isArray(p.cursData) ? p.cursData : fb.cursData,
+        events: p.events && typeof p.events === 'object' ? p.events : {},
+        routines: Array.isArray(p.routines) ? p.routines : fb.routines,
+        cinema: Array.isArray(p.cinema) ? p.cinema : fb.cinema,
+        food: Array.isArray(p.food) ? p.food : fb.food,
+        vision: Array.isArray(p.vision) ? p.vision : fb.vision,
+        occurrences: Array.isArray(p.occurrences) ? p.occurrences : fb.occurrences
+      };
     }
 
     let state = createDefaultState();
     let currentCalDate = new Date();
     let selectedDateStr = formatDateKey(new Date());
 
-    function saveState() {
-      if (!currentUser) return;
+    function setSaveBadge(text) {
+      const badge = document.getElementById('save-status');
+      if (!badge) return;
+      badge.textContent = text;
+      clearTimeout(window._saveTimer);
+      window._saveTimer = setTimeout(() => {
+        badge.textContent = 'Sincronitzat al núvol';
+      }, 1500);
+    }
+
+    async function saveState() {
+      if (!currentUser || isApplyingRemoteSnapshot) return;
       try {
-        localStorage.setItem(userDataKey(currentUser), JSON.stringify(state));
-        const badge = document.getElementById('save-status');
-        badge.textContent = 'Guardat ara mateix';
-        clearTimeout(window._saveTimer);
-        window._saveTimer = setTimeout(() => {
-          badge.textContent = 'Guardat automàtic';
-        }, 1500);
-      } catch (e) {}
+        setSaveBadge('Guardant...');
+        await db.collection('planners').doc(currentUser.uid).set(state, { merge: true });
+        setSaveBadge('Sincronitzat ara mateix');
+      } catch (e) {
+        setSaveBadge('Error en guardar');
+      }
     }
 
     function showAuthError(msg) {
@@ -1380,64 +1522,99 @@
     document.getElementById('mode-login-btn').addEventListener('click', () => setAuthMode('login'));
     document.getElementById('mode-register-btn').addEventListener('click', () => setAuthMode('register'));
 
-    function enterPlanner(username) {
-      currentUser = username;
-      localStorage.setItem(SESSION_KEY, username);
-      state = loadUserState(username);
-      activeTabId = 'home';
-      routineFilter = 'Totes';
-      foodFilter = 'Totes';
-      visionFilter = 'Totes';
-      occFilter = 'Totes';
-
-      document.getElementById('current-user-badge').textContent = `Compte: ${username}`;
-      document.getElementById('auth-screen').style.display = 'none';
-      document.getElementById('planner-shell').classList.add('active');
-
-      renderAll();
+    function subscribeToUserPlanner(uid) {
+      if (unsubscribeDoc) {
+        unsubscribeDoc();
+        unsubscribeDoc = null;
+      }
+      const docRef = db.collection('planners').doc(uid);
+      unsubscribeDoc = docRef.onSnapshot(async snap => {
+        isApplyingRemoteSnapshot = true;
+        try {
+          if (!snap.exists) {
+            const initial = createDefaultState();
+            await docRef.set(initial);
+            state = initial;
+          } else {
+            state = normalizePlannerData(snap.data());
+          }
+          renderAll();
+          setSaveBadge('Sincronitzat al núvol');
+        } finally {
+          isApplyingRemoteSnapshot = false;
+        }
+      }, () => {
+        setSaveBadge('Error de connexió');
+      });
     }
 
-    function logoutPlanner() {
-      currentUser = null;
-      localStorage.removeItem(SESSION_KEY);
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      if (unsubscribeDoc) {
+        unsubscribeDoc();
+        unsubscribeDoc = null;
+      }
       document.getElementById('auth-password').value = '';
       clearAuthError();
-      document.getElementById('planner-shell').classList.remove('active');
-      document.getElementById('auth-screen').style.display = 'block';
-    }
+      await auth.signOut();
+    });
 
-    document.getElementById('logout-btn').addEventListener('click', logoutPlanner);
-
-    document.getElementById('auth-form').addEventListener('submit', e => {
+    document.getElementById('auth-form').addEventListener('submit', async e => {
       e.preventDefault();
       clearAuthError();
-      const rawUser = document.getElementById('auth-username').value.trim();
+      const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
 
-      if (!rawUser || !password) {
-        showAuthError('Introdueix un nom d’usuari i una contrasenya.');
+      if (!email || !password) {
+        showAuthError('Introdueix un correu electrònic i una contrasenya.');
         return;
       }
 
-      const key = rawUser.toLowerCase();
-      const users = getUsersStore();
+      const submitBtn = document.getElementById('auth-submit-btn');
+      submitBtn.disabled = true;
+      try {
+        if (authMode === 'register') {
+          const cred = await auth.createUserWithEmailAndPassword(email, password);
+          await db.collection('planners').doc(cred.user.uid).set(createDefaultState());
+        } else {
+          await auth.signInWithEmailAndPassword(email, password);
+        }
+        document.getElementById('auth-password').value = '';
+      } catch (err) {
+        if (err.code === 'auth/email-already-in-use') {
+          showAuthError('Aquest correu ja està registrat. Prova d’iniciar sessió.');
+        } else if (err.code === 'auth/invalid-email') {
+          showAuthError('El format del correu electrònic no és vàlid.');
+        } else if (err.code === 'auth/weak-password') {
+          showAuthError('La contrasenya ha de tenir almenys 6 caràcters.');
+        } else {
+          showAuthError('Correu o contrasenya incorrectes.');
+        }
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
 
-      if (authMode === 'register') {
-        if (users[key]) {
-          showAuthError('Aquest nom d’usuari ja existeix. Prova d’iniciar sessió.');
-          return;
-        }
-        users[key] = { displayName: rawUser, password };
-        saveUsersStore(users);
-        localStorage.setItem(userDataKey(rawUser), JSON.stringify(createDefaultState()));
-        enterPlanner(rawUser);
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        currentUser = user;
+        activeTabId = 'home';
+        routineFilter = 'Totes';
+        foodFilter = 'Totes';
+        visionFilter = 'Totes';
+        occFilter = 'Totes';
+
+        document.getElementById('current-user-badge').textContent = `Compte: ${user.email}`;
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('planner-shell').classList.add('active');
+        subscribeToUserPlanner(user.uid);
       } else {
-        const account = users[key];
-        if (!account || account.password !== password) {
-          showAuthError('Usuari o contrasenya incorrectes.');
-          return;
+        currentUser = null;
+        if (unsubscribeDoc) {
+          unsubscribeDoc();
+          unsubscribeDoc = null;
         }
-        enterPlanner(account.displayName || rawUser);
+        document.getElementById('planner-shell').classList.remove('active');
+        document.getElementById('auth-screen').style.display = 'block';
       }
     });
 
@@ -2478,11 +2655,6 @@
     }
 
     enhanceSelects();
-    const savedSession = localStorage.getItem(SESSION_KEY);
-    const usersStore = getUsersStore();
-    if (savedSession && usersStore[savedSession.toLowerCase()]) {
-      enterPlanner(usersStore[savedSession.toLowerCase()].displayName || savedSession);
-    }
   </script>
 </body>
 </html>
