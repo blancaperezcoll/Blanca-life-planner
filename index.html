@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life planner</title>
+
+  <!-- Icona pròpia de la pestanya (favicon) i del mòbil -->
+  <meta name="theme-color" content="#7A2E3A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Life planner" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%237A2E3A'/%3E%3Cpath d='M32 48s-15-9.2-15-20.2C17 21.8 21.8 18 26.8 18c3 0 4.5 1.8 5.2 3.1C32.7 19.8 34.2 18 37.2 18 42.2 18 47 21.8 47 27.8 47 38.8 32 48 32 48z' fill='%23FAF4F0'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%237A2E3A'/%3E%3Cpath d='M32 48s-15-9.2-15-20.2C17 21.8 21.8 18 26.8 18c3 0 4.5 1.8 5.2 3.1C32.7 19.8 34.2 18 37.2 18 42.2 18 47 21.8 47 27.8 47 38.8 32 48 32 48z' fill='%23FAF4F0'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Life%20planner%22%2C%22short_name%22%3A%22Life%20planner%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FAF4F0%22%2C%22theme_color%22%3A%22%237A2E3A%22%7D" />
+
+  <style>
+    :root {
+      --bg: #FAF4F0;
+      --surface: #FFFDFB;
+      --surface-soft: #F6ECE6;
+      --pastel-blush: #F4E1E1;
+      --pastel-sage: #E6EFEA;
+      --pastel-sand: #F3EADF;
+      --accent: #7A2E3A;
+      --accent-hover: #5E212B;
+      --accent-soft: #F2DFE2;
+      --text: #3A2E2E;
+      --text-muted: #7C6A6A;
+      --border: #E8DCD5;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(122, 46, 58, 0.06);
+      --font-main: "Trebuchet MS", "Gill Sans", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: linear-gradient(135deg, #FAF4F0 0%, #F5EAE7 50%, #F2EDE7 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+
+    .app {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+    }
+
+    /* Pantalla d'inici de sessió */
+    .auth-screen {
+      max-width: 440px;
+      margin: 48px auto;
+      background: rgba(255, 253, 251, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 30px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-screen h1 {
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .auth-sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .auth-modes {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-error {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--pastel-blush);
+      padding: 8px 12px;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .auth-error.show {
+      display: block;
+    }
+
+    .planner-shell {
+      display: none;
+    }
+
+    .planner-shell.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding: 20px 26px;
+      background: rgba(255, 253, 251, 0.95);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      font-family: var(--font-main);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      font-family: var(--font-main);
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-badge {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    .save-badge {
+      font-family: var(--font-main);
+      font-size: 0.82rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Tots els apartats principals en una sola línia */
+    .main-nav {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .main-nav::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .main-nav::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-family: var(--font-main);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--pastel-blush);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(122, 46, 58, 0.2);
+    }
+
+    .subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .subtab-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 253, 251, 0.85);
+      color: var(--text-muted);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .subtab-btn:hover {
+      color: var(--accent);
+      background: var(--pastel-blush);
+      border-color: var(--accent);
+    }
+
+    .subtab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .section,
+    .subpanel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .section.active,
+    .subpanel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-blush { background: var(--pastel-blush); border-color: #EAD0D0; }
+    .card-sage { background: var(--pastel-sage); border-color: #D4E3DA; }
+    .card-sand { background: var(--pastel-sand); border-color: #E5D7C6; }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card h2 {
+      font-family: var(--font-main);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .card-head h2 {
+      margin-bottom: 0;
+    }
+
+    .card h3 {
+      font-family: var(--font-main);
+      font-size: 1.08rem;
+      color: var(--text);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .meta-chip {
+      font-family: var(--font-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .helper-note {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .input-row.compact {
+      margin-bottom: 10px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    textarea {
+      font-family: var(--font-main);
+      font-size: 0.93rem;
+      padding: 10px 15px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(122, 46, 58, 0.14);
+    }
+
+    /* Desplegables personalitzats pastel + granat */
+    .native-select-hidden {
+      display: none !important;
+    }
+
+    .dd-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dd-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 128px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1.5px solid #D9BFC3;
+      background: var(--pastel-blush);
+      color: var(--accent);
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(122, 46, 58, 0.06);
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .dd-trigger:hover,
+    .dd-wrap.open .dd-trigger {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .dd-arrow {
+      font-size: 0.72rem;
+      transition: transform 0.18s ease;
+    }
+
+    .dd-wrap.open .dd-arrow {
+      transform: rotate(180deg);
+    }
+
+    .dd-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max-content;
+      max-width: 240px;
+      background: var(--surface);
+      border: 1.5px solid #DFC5C9;
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 12px 26px rgba(122, 46, 58, 0.14);
+      z-index: 200;
+    }
+
+    .dd-wrap.open .dd-menu {
+      display: block;
+      animation: fadeIn 0.15s ease;
+    }
+
+    .dd-option {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-family: var(--font-main);
+      font-size: 0.89rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: block;
+      transition: all 0.14s ease;
+    }
+
+    .dd-option:hover {
+      background: var(--pastel-blush);
+      color: var(--accent);
+    }
+
+    .dd-option.selected {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--surface-soft);
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .filter-label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .grow { flex: 1; min-width: 170px; }
+    .w-120 { width: 120px; }
+    .w-130 { width: 130px; }
+    .w-140 { width: 140px; }
+    .w-150 { width: 150px; }
+    .w-170 { width: 170px; }
+    .w-180 { width: 180px; }
+    .w-200 { width: 200px; }
+    .h-80 { min-height: 80px; resize: vertical; }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button.primary:hover { background: var(--accent-hover); }
+    button.primary:active { transform: scale(0.98); }
+
+    button.mini-btn {
+      background: var(--surface);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: var(--font-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    button.mini-btn:hover,
+    button.mini-btn.active-mode {
+      background: var(--pastel-blush);
+      border-color: var(--accent);
+    }
+
+    button.icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.05rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    button.icon-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .manager-panel {
+      display: none;
+      margin-bottom: 20px;
+    }
+
+    .manager-panel.open {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .sections-manage-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .manage-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-family: var(--font-main);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .manage-chip.hidden-sec {
+      opacity: 0.65;
+      background: #fff;
+    }
+
+    .list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-sand .list-item,
+    .card-blush .list-item,
+    .card-sage .list-item {
+      background: rgba(255, 253, 251, 0.88);
+    }
+
+    .list-item.done span.text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .list-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .list-item .text {
+      flex: 1;
+      font-size: 0.95rem;
+    }
+
+    .secret-pill {
+      font-family: var(--font-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--pastel-blush);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .pill {
+      font-family: var(--font-main);
+      font-size: 0.8rem;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: var(--pastel-blush);
+      color: var(--accent);
+      font-weight: 700;
+      border: 1px solid #E2C7CB;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      font-family: var(--font-main);
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface-soft);
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .cal-title {
+      margin: 0 !important;
+      font-size: 1.25rem !important;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-day-name {
+      text-align: center;
+      font-family: var(--font-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 4px 0;
+    }
+
+    .cal-cell {
+      min-height: 62px;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(255, 253, 251, 0.88);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cal-cell.today {
+      background: var(--pastel-blush);
+      border: 2px solid var(--accent);
+    }
+
+    .cal-cell.selected {
+      outline: 2px solid var(--accent);
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      border: none;
+      cursor: default;
+    }
+
+    .cal-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .cal-dot {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--surface-soft);
+      border-radius: 6px;
+      padding: 2px 5px;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-events-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed #D6C3B3;
+    }
+
+    .recipe-card {
+      background: var(--pastel-sand);
+      border: 1px solid #E5D7C6;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .recipe-text {
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      margin-top: 6px;
+    }
+
+    .recipe-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .vision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 16px;
+    }
+
+    .vision-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vision-card img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      background: var(--pastel-sand);
+    }
+
+    .vision-card .vision-body {
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .vision-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vision-card .vision-quote {
+      font-family: var(--font-main);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .empty-msg {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      padding: 8px 0;
+    }
+
+    a.link-accent {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- PANTALLA D'INICI DE SESSIÓ I REGISTRE -->
+    <div class="auth-screen" id="auth-screen">
+      <h1>Life planner</h1>
+      <p class="auth-sub">Inicia sessió o crea un compte per tenir el teu espai separat.</p>
+
+      <div class="auth-modes">
+        <button type="button" class="mini-btn active-mode" id="mode-login-btn">Iniciar sessió</button>
+        <button type="button" class="mini-btn" id="mode-register-btn">Crear compte</button>
+      </div>
+
+      <form class="auth-form" id="auth-form">
+        <input type="text" id="auth-username" placeholder="Nom d'usuari..." autocomplete="username" />
+        <input type="password" id="auth-password" placeholder="Contrasenya..." autocomplete="current-password" />
+        <div class="auth-error" id="auth-error"></div>
+        <button type="submit" class="primary" id="auth-submit-btn">Entrar</button>
+      </form>
+    </div>
+
+    <!-- APLICACIÓ PRINCIPAL -->
+    <div class="planner-shell" id="planner-shell">
+      <header>
+        <div class="brand">
+          <h1>Life planner</h1>
+          <p id="today-label">Avui</p>
+        </div>
+        <div class="header-actions">
+          <span class="user-badge" id="current-user-badge">Usuari</span>
+          <button class="mini-btn" id="toggle-sections-btn">+ / − Apartats</button>
+          <span class="save-badge" id="save-status">Guardat automàtic</span>
+          <button class="mini-btn" id="logout-btn">Tancar sessió</button>
+        </div>
+      </header>
+
+      <div class="card card-blush manager-panel" id="sections-manager">
+        <div class="card-head">
+          <h2>Gestionar apartats</h2>
+          <button class="mini-btn" id="close-sections-btn">Tancar</button>
+        </div>
+        <p class="helper-note">
+          Afegeix nous apartats personalitzats, amaga els que no necessitis ara mateix o elimina definitivament els apartats que hagis creat.
+        </p>
+        <div class="input-row">
+          <input type="text" id="new-sec-title" class="grow" placeholder="Nom del nou apartat (ex: Viatges, Gym, Projectes)..." />
+          <select id="new-sec-type">
+            <option value="checklist">Llista amb caselles</option>
+            <option value="notes">Notes i enllaços</option>
+          </select>
+          <button class="primary" id="add-sec-btn">Afegir apartat</button>
+        </div>
+        <div class="sections-manage-list" id="sections-manage-list"></div>
+      </div>
+
+      <!-- TOTS ELS APARTATS EN UNA SOLA LÍNIA -->
+      <nav class="main-nav" id="main-nav" aria-label="Apartats principals"></nav>
+
+      <!-- HOME -->
+      <section id="home" class="section active">
+        <div class="subnav" id="home-subnav">
+          <button class="subtab-btn active" data-home-sub="overview">Avui i calendari</button>
+          <button class="subtab-btn" data-home-sub="links">Reminders i enllaços</button>
+        </div>
+
+        <div id="home-overview" class="subpanel active">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h2>Tasques per a avui</h2>
+                <span class="meta-chip" id="home-task-count">0 pendents</span>
+              </div>
+              <div class="input-row">
+                <input type="text" id="home-task-input" class="grow" placeholder="Nova tasca per avui..." />
+                <select id="home-task-tag">
+                  <option value="General">General</option>
+                  <option value="Curs">Curs</option>
+                  <option value="Personal">Personal</option>
+                </select>
+                <button class="primary" id="add-home-task-btn">Afegir</button>
+              </div>
+              <ul class="list" id="home-task-list"></ul>
+            </div>
+
+            <div class="card card-sand">
+              <div class="cal-header">
+                <button class="mini-btn" id="prev-month-btn">&larr;</button>
+                <h2 id="cal-month-title" class="cal-title">Mes</h2>
+                <button class="mini-btn" id="next-month-btn">&rarr;</button>
+              </div>
+              <div class="cal-grid" id="cal-grid"></div>
+              <div class="cal-events-box">
+                <h3 id="selected-date-title">Esdeveniments del dia</h3>
+                <div class="input-row compact">
+                  <input type="text" id="event-input" class="grow" placeholder="Afegeix un esdeveniment..." />
+                  <button class="primary" id="add-event-btn">Guardar</button>
+                </div>
+                <ul class="list" id="event-list"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="home-links" class="subpanel">
+          <div class="grid-2">
+            <div class="card card-blush">
+              <h2>Reminders</h2>
+              <div class="input-row">
+                <input type="text" id="reminder-input" class="grow" placeholder="Nou recordatori..." />
+                <button class="primary" id="add-reminder-btn">Afegir</button>
+              </div>
+              <ul class="list" id="reminder-list"></ul>
+            </div>
+
+            <div class="card card-sage">
+              <h2>Enllaços ràpids</h2>
+              <div class="input-row">
+                <input type="text" id="link-name" placeholder="Nom (ex: Amazon)" class="w-140" />
+                <input type="url" id="link-url" class="grow" placeholder="https://..." />
+                <button class="primary" id="add-link-btn">Afegir</button>
+              </div>
+              <ul class="list" id="quick-link-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EL MEU CURS 2026-2027 -->
+      <section id="curs" class="section">
+        <div class="subnav" id="curs-subnav">
+          <button class="subtab-btn active" data-curs-sub="horari">Horari</button>
+          <button class="subtab-btn" data-curs-sub="feines">Feines i exàmens</button>
+          <button class="subtab-btn" data-curs-sub="assignatures">Assignatures i notes</button>
+          <button class="subtab-btn" data-curs-sub="dades">Dades del curs</button>
+        </div>
+
+        <div id="curs-horari" class="subpanel active">
+          <div class="card">
+            <div class="card-head">
+              <h2>Horari setmanal</h2>
+              <button class="mini-btn" id="add-slot-btn">+ Nova franja</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Franja</th>
+                    <th>Dl</th>
+                    <th>Dt</th>
+                    <th>Dc</th>
+                    <th>Dj</th>
+                    <th>Dv</th>
+                  </tr>
+                </thead>
+                <tbody id="schedule-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="curs-feines" class="subpanel">
+          <div class="card">
+            <h2>Feines, exàmens i entregues</h2>
+            <div class="input-row">
+              <input type="text" id="work-title" class="grow" placeholder="Títol..." />
+              <input type="text" id="work-subject" placeholder="Assignatura" class="w-150" />
+              <select id="work-type">
+                <option value="Deures">Deures</option>
+                <option value="Examen">Examen</option>
+                <option value="Entrega">Entrega</option>
+                <option value="Apunts">Apunts</option>
+              </select>
+              <select id="work-status">
+                <option value="Sense començar">Sense començar</option>
+                <option value="En progrés">En progrés</option>
+                <option value="Fet">Fet</option>
+              </select>
+              <input type="text" id="work-date" placeholder="Data / nota" class="w-130" />
+              <button class="primary" id="add-work-btn">Afegir</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Títol</th>
+                    <th>Assignatura</th>
+                    <th>Tipus</th>
+                    <th>Estat</th>
+                    <th>Data / nota</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="work-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="curs-assignatures" class="subpanel">
+          <div class="card">
+            <h2>Assignatures i qualificacions</h2>
+            <div class="input-row">
+              <input type="text" id="subj-name" class="grow" placeholder="Nom de l'assignatura..." />
+              <input type="text" id="subj-grade" placeholder="Nota (ex: 8.5)" class="w-120" />
+              <input type="text" id="subj-notes" class="grow" placeholder="Observacions / apunts..." />
+              <button class="primary" id="add-subj-btn">Afegir</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Assignatura</th>
+                    <th>Nota</th>
+                    <th>Observacions</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="subj-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="curs-dades" class="subpanel">
+          <div class="card card-sage">
+            <h2>Dades clau del curs</h2>
+            <div class="input-row">
+              <input type="text" id="data-label" placeholder="Concepte (ex: Tutoria, Web)" class="w-180" />
+              <input type="text" id="data-value" class="grow" placeholder="Informació, enllaç o correu..." />
+              <button class="primary" id="add-data-btn">Afegir</button>
+            </div>
+            <ul class="list" id="curs-data-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- RUTINES -->
+      <section id="rutines" class="section">
+        <div class="subnav" id="rutines-subnav">
+          <button class="subtab-btn active" data-routine-filter="Totes">Totes</button>
+          <button class="subtab-btn" data-routine-filter="Morning">Morning</button>
+          <button class="subtab-btn" data-routine-filter="Night">Night</button>
+          <button class="subtab-btn" data-routine-filter="Altres">Altres</button>
+        </div>
+
+        <div class="card">
+          <h2>Les meves rutines</h2>
+          <div class="input-row">
+            <select id="routine-period">
+              <option value="Morning">Morning</option>
+              <option value="Night">Night</option>
+              <option value="Altres">Altres</option>
+            </select>
+            <input type="text" id="routine-input" class="grow" placeholder="Nou pas de rutina..." />
+            <button class="primary" id="add-routine-btn">Afegir</button>
+          </div>
+          <ul class="list" id="routine-list"></ul>
+        </div>
+      </section>
+
+      <!-- CINEMA -->
+      <section id="cinema" class="section">
+        <div class="card">
+          <h2>Cinema</h2>
+          <div class="input-row">
+            <input type="text" id="cinema-title" class="grow" placeholder="Títol de pel·lícula o sèrie..." />
+            <select id="cinema-format">
+              <option value="Pel·lícula">Pel·lícula</option>
+              <option value="Sèrie">Sèrie</option>
+            </select>
+            <select id="cinema-status">
+              <option value="En la meva llista">En la meva llista</option>
+              <option value="Mirant">Mirant</option>
+              <option value="Terminada">Terminada</option>
+              <option value="Abandonada">Abandonada</option>
+            </select>
+            <select id="cinema-rating">
+              <option value="Sense valorar">Sense valorar</option>
+              <option value="★">★</option>
+              <option value="★★">★★</option>
+              <option value="★★★">★★★</option>
+              <option value="★★★★">★★★★</option>
+              <option value="★★★★★">★★★★★</option>
+            </select>
+            <input type="text" id="cinema-platform" placeholder="Plataforma" class="w-140" />
+            <button class="primary" id="add-cinema-btn">Afegir</button>
+          </div>
+
+          <div class="filter-bar">
+            <span class="filter-label">Filtrar:</span>
+            <select id="cinema-filter-status">
+              <option value="Tots">Tots els estats</option>
+              <option value="En la meva llista">En la meva llista</option>
+              <option value="Mirant">Mirant</option>
+              <option value="Terminada">Terminada</option>
+              <option value="Abandonada">Abandonada</option>
+            </select>
+            <select id="cinema-filter-format">
+              <option value="Tots">Pel·lícules i sèries</option>
+              <option value="Pel·lícula">Només pel·lícules</option>
+              <option value="Sèrie">Només sèries</option>
+            </select>
+            <input type="text" id="cinema-filter-platform" placeholder="Filtrar per plataforma..." class="w-170" />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Títol</th>
+                  <th>Format</th>
+                  <th>Estat</th>
+                  <th>Valoració</th>
+                  <th>Plataforma</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cinema-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOOD -->
+      <section id="food" class="section">
+        <div class="subnav" id="food-subnav">
+          <button class="subtab-btn active" data-food-filter="Totes">Totes</button>
+          <button class="subtab-btn" data-food-filter="Food">Food</button>
+          <button class="subtab-btn" data-food-filter="Dolços">Dolços</button>
+          <button class="subtab-btn" data-food-filter="Begudes">Begudes</button>
+        </div>
+
+        <div class="card">
+          <h2>Receptes i idees Food</h2>
+          <div class="input-row">
+            <select id="food-cat">
+              <option value="Food">Food</option>
+              <option value="Dolços">Dolços</option>
+              <option value="Begudes">Begudes</option>
+            </select>
+            <input type="text" id="food-name" class="grow" placeholder="Nom de la recepta..." />
+            <input type="url" id="food-inspo" placeholder="Enllaç inspo (opcional)" class="w-200" />
+            <button class="primary" id="add-food-btn">Afegir</button>
+          </div>
+          <div class="input-row">
+            <textarea id="food-ingredients" class="grow h-80" placeholder="Ingredients..."></textarea>
+            <textarea id="food-prep" class="grow h-80" placeholder="Preparació..."></textarea>
+          </div>
+          <div class="grid-3" id="food-grid"></div>
+        </div>
+      </section>
+
+      <!-- VISION BOARD -->
+      <section id="vision" class="section">
+        <div class="subnav" id="vision-subnav">
+          <button class="subtab-btn active" data-vision-filter="Totes">Totes</button>
+          <button class="subtab-btn" data-vision-filter="2027">2027</button>
+          <button class="subtab-btn" data-vision-filter="Pinterest">Pinterest</button>
+          <button class="subtab-btn" data-vision-filter="Futuro">Futuro</button>
+        </div>
+
+        <div class="card">
+          <h2>Vision Board</h2>
+          <div class="input-row">
+            <select id="vision-tab">
+              <option value="2027">2027</option>
+              <option value="Pinterest">Pinterest</option>
+              <option value="Futuro">Futuro</option>
+            </select>
+            <select id="vision-sub">
+              <option value="General">General</option>
+              <option value="House">House</option>
+              <option value="Me">Me</option>
+            </select>
+            <input type="text" id="vision-quote" class="grow" placeholder="Frase o propòsit..." />
+            <input type="url" id="vision-img" class="grow" placeholder="URL imatge (opcional)" />
+            <button class="primary" id="add-vision-btn">Afegir</button>
+          </div>
+          <div class="vision-grid" id="vision-grid"></div>
+        </div>
+      </section>
+
+      <!-- OCCORRENCES -->
+      <section id="occorrences" class="section">
+        <div class="subnav" id="occ-subnav">
+          <button class="subtab-btn active" data-occ-filter="Totes">Totes</button>
+          <button class="subtab-btn" data-occ-filter="Apps/Webs">Apps/Webs</button>
+          <button class="subtab-btn" data-occ-filter="Contrasenyes">Contrasenyes</button>
+          <button class="subtab-btn" data-occ-filter="Shopping">Shopping</button>
+          <button class="subtab-btn" data-occ-filter="Reels">Reels</button>
+        </div>
+
+        <div class="card">
+          <h2>Occorrences</h2>
+          <p class="helper-note">
+            Nota: les dades es guarden al navegador en local per a cada usuari; evita guardar-hi informació bancària o massa sensible.
+          </p>
+          <div class="input-row">
+            <select id="occ-cat">
+              <option value="Apps/Webs">Apps/Webs</option>
+              <option value="Contrasenyes">Contrasenyes</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Reels">Reels</option>
+            </select>
+            <input type="text" id="occ-title" class="grow" placeholder="Servei, article, idea o títol..." />
+            <input type="text" id="occ-secret" placeholder="Usuari / contrasenya (opcional)" class="w-200" />
+            <input type="url" id="occ-url" placeholder="Enllaç (opcional)" class="w-180" />
+            <button class="primary" id="add-occ-btn">Afegir</button>
+          </div>
+          <ul class="list" id="occ-list"></ul>
+        </div>
+      </section>
+
+      <div id="custom-sections-container"></div>
+    </div>
+  </div>
+
+  <script>
+    const USERS_KEY = 'life_planner_2027_users_v1';
+    const SESSION_KEY = 'life_planner_2027_session_v1';
+
+    const BUILTIN_SECTIONS = [
+      { id: 'home', label: 'Home' },
+      { id: 'curs', label: 'El meu curs 2026-2027' },
+      { id: 'rutines', label: 'Rutines' },
+      { id: 'cinema', label: 'Cinema' },
+      { id: 'food', label: 'Food' },
+      { id: 'vision', label: 'Vision Board' },
+      { id: 'occorrences', label: 'Occorrences' }
+    ];
+
+    let authMode = 'login';
+    let currentUser = null;
+    let activeTabId = 'home';
+    let routineFilter = 'Totes';
+    let foodFilter = 'Totes';
+    let visionFilter = 'Totes';
+    let occFilter = 'Totes';
+
+    function createDefaultState() {
+      return {
+        hiddenBuiltin: [],
+        customSections: [],
+        homeTasks: [
+          { id: 1, text: 'Revisar el calendari i tasques del dia', tag: 'General', done: false }
+        ],
+        reminders: [
+          { id: 1, text: 'Journal 2027', done: false }
+        ],
+        quickLinks: [
+          { id: 1, name: 'Amazon', url: 'https://www.amazon.es' }
+        ],
+        schedule: [
+          { slot: '08:00 - 09:00', days: ['', '', '', '', ''] },
+          { slot: '09:00 - 10:00', days: ['', '', '', '', ''] },
+          { slot: '10:00 - 11:00', days: ['', '', '', '', ''] }
+        ],
+        workItems: [],
+        subjects: [],
+        cursData: [],
+        events: {},
+        routines: [
+          { id: 1, period: 'Morning', text: 'SkinCare', done: false },
+          { id: 2, period: 'Night', text: 'Journal', done: false }
+        ],
+        cinema: [],
+        food: [],
+        vision: [],
+        occurrences: []
+      };
+    }
+
+    function getUsersStore() {
+      try {
+        const raw = localStorage.getItem(USERS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveUsersStore(users) {
+      try {
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      } catch (e) {}
+    }
+
+    function userDataKey(username) {
+      return `life_planner_2027_data_${encodeURIComponent(username.toLowerCase())}`;
+    }
+
+    function loadUserState(username) {
+      const fb = createDefaultState();
+      try {
+        const raw = localStorage.getItem(userDataKey(username));
+        if (!raw) return fb;
+        const p = JSON.parse(raw);
+        return {
+          hiddenBuiltin: Array.isArray(p.hiddenBuiltin) ? p.hiddenBuiltin : [],
+          customSections: Array.isArray(p.customSections) ? p.customSections : [],
+          homeTasks: Array.isArray(p.homeTasks) ? p.homeTasks : fb.homeTasks,
+          reminders: Array.isArray(p.reminders) ? p.reminders : fb.reminders,
+          quickLinks: Array.isArray(p.quickLinks) ? p.quickLinks : fb.quickLinks,
+          schedule: Array.isArray(p.schedule) ? p.schedule : fb.schedule,
+          workItems: Array.isArray(p.workItems) ? p.workItems : fb.workItems,
+          subjects: Array.isArray(p.subjects) ? p.subjects : fb.subjects,
+          cursData: Array.isArray(p.cursData) ? p.cursData : fb.cursData,
+          events: p.events && typeof p.events === 'object' ? p.events : {},
+          routines: Array.isArray(p.routines) ? p.routines : fb.routines,
+          cinema: Array.isArray(p.cinema) ? p.cinema : fb.cinema,
+          food: Array.isArray(p.food) ? p.food : fb.food,
+          vision: Array.isArray(p.vision) ? p.vision : fb.vision,
+          occurrences: Array.isArray(p.occurrences) ? p.occurrences : fb.occurrences
+        };
+      } catch (e) {
+        return fb;
+      }
+    }
+
+    let state = createDefaultState();
+    let currentCalDate = new Date();
+    let selectedDateStr = formatDateKey(new Date());
+
+    function saveState() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(userDataKey(currentUser), JSON.stringify(state));
+        const badge = document.getElementById('save-status');
+        badge.textContent = 'Guardat ara mateix';
+        clearTimeout(window._saveTimer);
+        window._saveTimer = setTimeout(() => {
+          badge.textContent = 'Guardat automàtic';
+        }, 1500);
+      } catch (e) {}
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-error');
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    function clearAuthError() {
+      const el = document.getElementById('auth-error');
+      el.textContent = '';
+      el.classList.remove('show');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      clearAuthError();
+      document.getElementById('mode-login-btn').classList.toggle('active-mode', mode === 'login');
+      document.getElementById('mode-register-btn').classList.toggle('active-mode', mode === 'register');
+      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Entrar' : 'Crear compte';
+    }
+
+    document.getElementById('mode-login-btn').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('mode-register-btn').addEventListener('click', () => setAuthMode('register'));
+
+    function enterPlanner(username) {
+      currentUser = username;
+      localStorage.setItem(SESSION_KEY, username);
+      state = loadUserState(username);
+      activeTabId = 'home';
+      routineFilter = 'Totes';
+      foodFilter = 'Totes';
+      visionFilter = 'Totes';
+      occFilter = 'Totes';
+
+      document.getElementById('current-user-badge').textContent = `Compte: ${username}`;
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('planner-shell').classList.add('active');
+
+      renderAll();
+    }
+
+    function logoutPlanner() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('auth-password').value = '';
+      clearAuthError();
+      document.getElementById('planner-shell').classList.remove('active');
+      document.getElementById('auth-screen').style.display = 'block';
+    }
+
+    document.getElementById('logout-btn').addEventListener('click', logoutPlanner);
+
+    document.getElementById('auth-form').addEventListener('submit', e => {
+      e.preventDefault();
+      clearAuthError();
+      const rawUser = document.getElementById('auth-username').value.trim();
+      const password = document.getElementById('auth-password').value;
+
+      if (!rawUser || !password) {
+        showAuthError('Introdueix un nom d’usuari i una contrasenya.');
+        return;
+      }
+
+      const key = rawUser.toLowerCase();
+      const users = getUsersStore();
+
+      if (authMode === 'register') {
+        if (users[key]) {
+          showAuthError('Aquest nom d’usuari ja existeix. Prova d’iniciar sessió.');
+          return;
+        }
+        users[key] = { displayName: rawUser, password };
+        saveUsersStore(users);
+        localStorage.setItem(userDataKey(rawUser), JSON.stringify(createDefaultState()));
+        enterPlanner(rawUser);
+      } else {
+        const account = users[key];
+        if (!account || account.password !== password) {
+          showAuthError('Usuari o contrasenya incorrectes.');
+          return;
+        }
+        enterPlanner(account.displayName || rawUser);
+      }
+    });
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function isSafeUrl(url) {
+      return /^https?:\/\//i.test(String(url || '').trim());
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function enhanceSelects() {
+      document.querySelectorAll('select').forEach(sel => {
+        if (sel.dataset.enhanced === '1') return;
+        sel.dataset.enhanced = '1';
+        sel.classList.add('native-select-hidden');
+
+        const wrap = document.createElement('div');
+        wrap.className = 'dd-wrap';
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'dd-trigger';
+
+        const labelSpan = document.createElement('span');
+        const arrowSpan = document.createElement('span');
+        arrowSpan.className = 'dd-arrow';
+        arrowSpan.textContent = '▼';
+
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(arrowSpan);
+
+        const menu = document.createElement('div');
+        menu.className = 'dd-menu';
+
+        function rebuildOptions() {
+          menu.innerHTML = '';
+          Array.from(sel.options).forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `dd-option ${opt.value === sel.value ? 'selected' : ''}`;
+            btn.dataset.value = opt.value;
+            btn.textContent = opt.textContent;
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              sel.value = opt.value;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              syncFromNative();
+              wrap.classList.remove('open');
+            });
+            menu.appendChild(btn);
+          });
+        }
+
+        function syncFromNative() {
+          const currentOpt = Array.from(sel.options).find(o => o.value === sel.value) || sel.options[0];
+          labelSpan.textContent = currentOpt ? currentOpt.textContent : '';
+          menu.querySelectorAll('.dd-option').forEach(b => {
+            b.classList.toggle('selected', b.dataset.value === sel.value);
+          });
+        }
+
+        sel._syncCustomSelect = syncFromNative;
+        rebuildOptions();
+        syncFromNative();
+
+        trigger.addEventListener('click', e => {
+          e.stopPropagation();
+          const alreadyOpen = wrap.classList.contains('open');
+          document.querySelectorAll('.dd-wrap.open').forEach(w => w.classList.remove('open'));
+          if (!alreadyOpen) wrap.classList.add('open');
+        });
+
+        sel.addEventListener('change', syncFromNative);
+
+        wrap.appendChild(trigger);
+        wrap.appendChild(menu);
+        sel.parentNode.insertBefore(wrap, sel.nextSibling);
+      });
+    }
+
+    function setSelectValue(selectId, value) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.value = value;
+      if (typeof sel._syncCustomSelect === 'function') sel._syncCustomSelect();
+    }
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.dd-wrap.open').forEach(w => w.classList.remove('open'));
+    });
+
+    try {
+      document.getElementById('today-label').textContent = new Date().toLocaleDateString('ca-ES', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+    } catch (e) {
+      document.getElementById('today-label').textContent = new Date().toLocaleDateString();
+    }
+
+    function getAllVisibleSections() {
+      const visibleBuiltins = BUILTIN_SECTIONS.filter(s => !state.hiddenBuiltin.includes(s.id));
+      const customMapped = state.customSections.map(s => ({
+        id: s.id,
+        label: s.title,
+        isCustom: true
+      }));
+      return [...visibleBuiltins, ...customMapped];
+    }
+
+    function activateTab(tabId) {
+      const visible = getAllVisibleSections();
+      if (!visible.some(s => s.id === tabId)) {
+        activeTabId = visible.length ? visible[0].id : null;
+      } else {
+        activeTabId = tabId;
+      }
+
+      document.querySelectorAll('.main-nav .tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === activeTabId);
+      });
+
+      document.querySelectorAll('.section').forEach(sec => {
+        sec.classList.toggle('active', sec.id === activeTabId);
+      });
+    }
+
+    function renderNavigation() {
+      const nav = document.getElementById('main-nav');
+      nav.innerHTML = '';
+
+      const visible = getAllVisibleSections();
+      if (!visible.some(s => s.id === activeTabId)) {
+        activeTabId = visible.length ? visible[0].id : null;
+      }
+
+      visible.forEach(sec => {
+        const btn = document.createElement('button');
+        btn.className = `tab-btn ${sec.id === activeTabId ? 'active' : ''}`;
+        btn.dataset.tab = sec.id;
+        btn.textContent = sec.label;
+        btn.addEventListener('click', () => activateTab(sec.id));
+        nav.appendChild(btn);
+      });
+
+      document.querySelectorAll('.section').forEach(secEl => {
+        secEl.classList.toggle('active', secEl.id === activeTabId);
+      });
+    }
+
+    function renderCustomSections() {
+      const container = document.getElementById('custom-sections-container');
+      container.innerHTML = '';
+
+      state.customSections.forEach(sec => {
+        const sectionEl = document.createElement('section');
+        sectionEl.id = sec.id;
+        sectionEl.className = `section ${sec.id === activeTabId ? 'active' : ''}`;
+
+        const isChecklist = sec.type === 'checklist';
+        sectionEl.innerHTML = `
+          <div class="card">
+            <div class="card-head">
+              <h2>${escapeHtml(sec.title)}</h2>
+              <button class="mini-btn" data-remove-custom="${escapeHtml(sec.id)}">Eliminar apartat</button>
+            </div>
+            <div class="input-row">
+              <input type="text" class="grow custom-item-input" placeholder="${isChecklist ? 'Nou element amb casella...' : 'Nova nota o text...'}" />
+              ${!isChecklist ? '<input type="url" class="w-180 custom-url-input" placeholder="Enllaç (opcional)" />' : ''}
+              <button class="primary custom-add-btn">Afegir</button>
+            </div>
+            <ul class="list custom-list"></ul>
+          </div>
+        `;
+
+        const ul = sectionEl.querySelector('.custom-list');
+        if (!sec.items.length) {
+          ul.innerHTML = '<li class="empty-msg">Cap element en aquest apartat encara.</li>';
+        } else {
+          sec.items.forEach(it => {
+            const li = document.createElement('li');
+            li.className = `list-item ${it.done ? 'done' : ''}`;
+            const linkHtml = !isChecklist && isSafeUrl(it.url)
+              ? `<a class="pill link-accent" href="${escapeHtml(it.url)}" target="_blank" rel="noopener">Obrir enllaç</a>`
+              : '';
+            if (isChecklist) {
+              li.innerHTML = `
+                <input type="checkbox" ${it.done ? 'checked' : ''} data-c-toggle="${it.id}" />
+                <span class="text">${escapeHtml(it.text)}</span>
+                <button class="icon-btn" data-c-del="${it.id}">&times;</button>
+              `;
+            } else {
+              li.innerHTML = `
+                <span class="text">${escapeHtml(it.text)}</span>
+                ${linkHtml}
+                <button class="icon-btn" data-c-del="${it.id}">&times;</button>
+              `;
+            }
+            ul.appendChild(li);
+          });
+        }
+
+        sectionEl.querySelector('.custom-add-btn').addEventListener('click', () => {
+          const inp = sectionEl.querySelector('.custom-item-input');
+          const urlInp = sectionEl.querySelector('.custom-url-input');
+          if (!inp.value.trim()) return;
+          sec.items.unshift({
+            id: Date.now(),
+            text: inp.value.trim(),
+            url: urlInp ? urlInp.value.trim() : '',
+            done: false
+          });
+          inp.value = '';
+          if (urlInp) urlInp.value = '';
+          saveState();
+          renderCustomSections();
+        });
+
+        ul.addEventListener('click', e => {
+          const tId = e.target.dataset.cToggle;
+          const dId = e.target.dataset.cDel;
+          if (tId) {
+            const item = sec.items.find(x => String(x.id) === tId);
+            if (item) item.done = !item.done;
+            saveState();
+            renderCustomSections();
+          } else if (dId) {
+            sec.items = sec.items.filter(x => String(x.id) !== dId);
+            saveState();
+            renderCustomSections();
+          }
+        });
+
+        sectionEl.querySelector('[data-remove-custom]').addEventListener('click', () => {
+          state.customSections = state.customSections.filter(x => x.id !== sec.id);
+          saveState();
+          renderCustomSections();
+          renderNavigation();
+          renderSectionsManager();
+        });
+
+        container.appendChild(sectionEl);
+      });
+    }
+
+    function renderSectionsManager() {
+      const list = document.getElementById('sections-manage-list');
+      list.innerHTML = '';
+
+      BUILTIN_SECTIONS.forEach(b => {
+        const isHidden = state.hiddenBuiltin.includes(b.id);
+        const chip = document.createElement('div');
+        chip.className = `manage-chip ${isHidden ? 'hidden-sec' : ''}`;
+        chip.innerHTML = `
+          <span>${escapeHtml(b.label)}</span>
+          <button class="mini-btn" data-toggle-builtin="${b.id}">${isHidden ? 'Mostrar' : 'Amagar'}</button>
+        `;
+        list.appendChild(chip);
+      });
+
+      state.customSections.forEach(c => {
+        const chip = document.createElement('div');
+        chip.className = 'manage-chip';
+        chip.innerHTML = `
+          <span>${escapeHtml(c.title)} <small>(personalitzat)</small></span>
+          <button class="mini-btn" data-del-custom-chip="${c.id}">Treure</button>
+        `;
+        list.appendChild(chip);
+      });
+
+      list.querySelectorAll('[data-toggle-builtin]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleBuiltin;
+          if (state.hiddenBuiltin.includes(id)) {
+            state.hiddenBuiltin = state.hiddenBuiltin.filter(x => x !== id);
+          } else {
+            const remaining = BUILTIN_SECTIONS.filter(s => s.id !== id && !state.hiddenBuiltin.includes(s.id)).length + state.customSections.length;
+            if (remaining === 0) return;
+            state.hiddenBuiltin.push(id);
+          }
+          saveState();
+          renderNavigation();
+          renderSectionsManager();
+        });
+      });
+
+      list.querySelectorAll('[data-del-custom-chip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.delCustomChip;
+          state.customSections = state.customSections.filter(x => x.id !== id);
+          saveState();
+          renderCustomSections();
+          renderNavigation();
+          renderSectionsManager();
+        });
+      });
+    }
+
+    document.getElementById('toggle-sections-btn').addEventListener('click', () => {
+      document.getElementById('sections-manager').classList.toggle('open');
+      renderSectionsManager();
+    });
+
+    document.getElementById('close-sections-btn').addEventListener('click', () => {
+      document.getElementById('sections-manager').classList.remove('open');
+    });
+
+    document.getElementById('add-sec-btn').addEventListener('click', () => {
+      const titleInp = document.getElementById('new-sec-title');
+      const typeSel = document.getElementById('new-sec-type');
+      const title = titleInp.value.trim();
+      if (!title) return;
+      const id = `custom_${Date.now()}`;
+      state.customSections.push({
+        id,
+        title,
+        type: typeSel.value,
+        items: []
+      });
+      titleInp.value = '';
+      activeTabId = id;
+      saveState();
+      renderCustomSections();
+      renderNavigation();
+      renderSectionsManager();
+    });
+
+    function setupSubtabs(attrName, targetPrefix) {
+      document.querySelectorAll(`[${attrName}]`).forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parent = btn.closest('.section');
+          parent.querySelectorAll(`[${attrName}]`).forEach(b => b.classList.remove('active'));
+          parent.querySelectorAll('.subpanel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(`${targetPrefix}-${btn.getAttribute(attrName)}`).classList.add('active');
+        });
+      });
+    }
+    setupSubtabs('data-home-sub', 'home');
+    setupSubtabs('data-curs-sub', 'curs');
+
+    function syncFilterWithSelect(filterValue, attrName, navSelector, selectId, renderFn) {
+      document.querySelectorAll(`${navSelector} [${attrName}]`).forEach(b => {
+        b.classList.toggle('active', b.getAttribute(attrName) === filterValue);
+      });
+      if (selectId && filterValue !== 'Totes') {
+        const sel = document.getElementById(selectId);
+        if (sel && Array.from(sel.options).some(o => o.value === filterValue)) {
+          setSelectValue(selectId, filterValue);
+        }
+      }
+      renderFn();
+    }
+
+    function setRoutineFilter(val) {
+      routineFilter = val;
+      syncFilterWithSelect(val, 'data-routine-filter', '#rutines-subnav', 'routine-period', renderRoutines);
+    }
+    document.querySelectorAll('#rutines-subnav [data-routine-filter]').forEach(btn => {
+      btn.addEventListener('click', () => setRoutineFilter(btn.dataset.routineFilter));
+    });
+    document.getElementById('routine-period').addEventListener('change', e => {
+      if (routineFilter !== 'Totes') setRoutineFilter(e.target.value);
+    });
+
+    function setFoodFilter(val) {
+      foodFilter = val;
+      syncFilterWithSelect(val, 'data-food-filter', '#food-subnav', 'food-cat', renderFood);
+    }
+    document.querySelectorAll('#food-subnav [data-food-filter]').forEach(btn => {
+      btn.addEventListener('click', () => setFoodFilter(btn.dataset.foodFilter));
+    });
+    document.getElementById('food-cat').addEventListener('change', e => {
+      if (foodFilter !== 'Totes') setFoodFilter(e.target.value);
+    });
+
+    function setVisionFilter(val) {
+      visionFilter = val;
+      syncFilterWithSelect(val, 'data-vision-filter', '#vision-subnav', 'vision-tab', renderVision);
+    }
+    document.querySelectorAll('#vision-subnav [data-vision-filter]').forEach(btn => {
+      btn.addEventListener('click', () => setVisionFilter(btn.dataset.visionFilter));
+    });
+    document.getElementById('vision-tab').addEventListener('change', e => {
+      if (visionFilter !== 'Totes') setVisionFilter(e.target.value);
+    });
+
+    function setOccFilter(val) {
+      occFilter = val;
+      syncFilterWithSelect(val, 'data-occ-filter', '#occ-subnav', 'occ-cat', renderOcc);
+    }
+    document.querySelectorAll('#occ-subnav [data-occ-filter]').forEach(btn => {
+      btn.addEventListener('click', () => setOccFilter(btn.dataset.occFilter));
+    });
+    document.getElementById('occ-cat').addEventListener('change', e => {
+      if (occFilter !== 'Totes') setOccFilter(e.target.value);
+    });
+
+    function renderHomeTasks() {
+      const ul = document.getElementById('home-task-list');
+      const pending = state.homeTasks.filter(t => !t.done).length;
+      document.getElementById('home-task-count').textContent = `${pending} pendents`;
+      ul.innerHTML = state.homeTasks.length ? '' : '<li class="empty-msg">Cap tasca per avui.</li>';
+      state.homeTasks.forEach(t => {
+        const li = document.createElement('li');
+        li.className = `list-item ${t.done ? 'done' : ''}`;
+        li.innerHTML = `
+          <input type="checkbox" ${t.done ? 'checked' : ''} data-toggle-task="${t.id}" />
+          <span class="text">${escapeHtml(t.text)}</span>
+          <span class="pill">${escapeHtml(t.tag)}</span>
+          <button class="icon-btn" data-del-task="${t.id}">&times;</button>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    document.getElementById('add-home-task-btn').addEventListener('click', () => {
+      const inp = document.getElementById('home-task-input');
+      const tag = document.getElementById('home-task-tag').value;
+      if (!inp.value.trim()) return;
+      state.homeTasks.unshift({ id: Date.now(), text: inp.value.trim(), tag, done: false });
+      inp.value = '';
+      saveState();
+      renderHomeTasks();
+    });
+
+    document.getElementById('home-task-list').addEventListener('click', e => {
+      const toggleId = e.target.dataset.toggleTask;
+      const delId = e.target.dataset.delTask;
+      if (toggleId) {
+        const item = state.homeTasks.find(x => String(x.id) === toggleId);
+        if (item) item.done = !item.done;
+        saveState();
+        renderHomeTasks();
+      } else if (delId) {
+        state.homeTasks = state.homeTasks.filter(x => String(x.id) !== delId);
+        saveState();
+        renderHomeTasks();
+      }
+    });
+
+    function renderReminders() {
+      const ul = document.getElementById('reminder-list');
+      ul.innerHTML = state.reminders.length ? '' : '<li class="empty-msg">Cap reminder.</li>';
+      state.reminders.forEach(r => {
+        const li = document.createElement('li');
+        li.className = `list-item ${r.done ? 'done' : ''}`;
+        li.innerHTML = `
+          <input type="checkbox" ${r.done ? 'checked' : ''} data-toggle-rem="${r.id}" />
+          <span class="text">${escapeHtml(r.text)}</span>
+          <button class="icon-btn" data-del-rem="${r.id}">&times;</button>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    document.getElementById('add-reminder-btn').addEventListener('click', () => {
+      const inp = document.getElementById('reminder-input');
+      if (!inp.value.trim()) return;
+      state.reminders.unshift({ id: Date.now(), text: inp.value.trim(), done: false });
+      inp.value = '';
+      saveState();
+      renderReminders();
+    });
+
+    document.getElementById('reminder-list').addEventListener('click', e => {
+      const toggleId = e.target.dataset.toggleRem;
+      const delId = e.target.dataset.delRem;
+      if (toggleId) {
+        const item = state.reminders.find(x => String(x.id) === toggleId);
+        if (item) item.done = !item.done;
+        saveState();
+        renderReminders();
+      } else if (delId) {
+        state.reminders = state.reminders.filter(x => String(x.id) !== delId);
+        saveState();
+        renderReminders();
+      }
+    });
+
+    function renderQuickLinks() {
+      const ul = document.getElementById('quick-link-list');
+      ul.innerHTML = state.quickLinks.length ? '' : '<li class="empty-msg">Cap enllaç ràpid.</li>';
+      state.quickLinks.forEach(l => {
+        const li = document.createElement('li');
+        li.className = 'list-item';
+        const href = isSafeUrl(l.url) ? escapeHtml(l.url) : '#';
+        li.innerHTML = `
+          <a class="text link-accent" href="${href}" target="_blank" rel="noopener">${escapeHtml(l.name)}</a>
+          <button class="icon-btn" data-del-link="${l.id}">&times;</button>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    document.getElementById('add-link-btn').addEventListener('click', () => {
+      const nameEl = document.getElementById('link-name');
+      const urlEl = document.getElementById('link-url');
+      if (!nameEl.value.trim() || !urlEl.value.trim()) return;
+      state.quickLinks.push({ id: Date.now(), name: nameEl.value.trim(), url: urlEl.value.trim() });
+      nameEl.value = '';
+      urlEl.value = '';
+      saveState();
+      renderQuickLinks();
+    });
+
+    document.getElementById('quick-link-list').addEventListener('click', e => {
+      const delId = e.target.dataset.delLink;
+      if (delId) {
+        state.quickLinks = state.quickLinks.filter(x => String(x.id) !== delId);
+        saveState();
+        renderQuickLinks();
+      }
+    });
+
+    function renderCalendar() {
+      const grid = document.getElementById('cal-grid');
+      const title = document.getElementById('cal-month-title');
+      const year = currentCalDate.getFullYear();
+      const month = currentCalDate.getMonth();
+      title.textContent = currentCalDate.toLocaleDateString('ca-ES', { month: 'long', year: 'numeric' });
+      grid.innerHTML = '';
+
+      ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg'].forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'cal-day-name';
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      const firstDay = new Date(year, month, 1);
+      let start = firstDay.getDay() - 1;
+      if (start < 0) start = 6;
+      const days = new Date(year, month + 1, 0).getDate();
+      const todayKey = formatDateKey(new Date());
+
+      for (let i = 0; i < start; i++) {
+        const e = document.createElement('div');
+        e.className = 'cal-cell empty';
+        grid.appendChild(e);
+      }
+
+      for (let d = 1; d <= days; d++) {
+        const key = formatDateKey(new Date(year, month, d));
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+        if (key === todayKey) cell.classList.add('today');
+        if (key === selectedDateStr) cell.classList.add('selected');
+        const evs = Array.isArray(state.events[key]) ? state.events[key] : [];
+        const preview = evs.length ? `<div class="cal-dot">${escapeHtml(evs[0])}</div>` : '';
+        cell.innerHTML = `<div class="cal-num">${d}</div><div>${preview}</div>`;
+        cell.addEventListener('click', () => {
+          selectedDateStr = key;
+          renderCalendar();
+        });
+        grid.appendChild(cell);
+      }
+      renderEvents();
+    }
+
+    document.getElementById('prev-month-btn').addEventListener('click', () => {
+      currentCalDate.setMonth(currentCalDate.getMonth() - 1);
+      renderCalendar();
+    });
+
+    document.getElementById('next-month-btn').addEventListener('click', () => {
+      currentCalDate.setMonth(currentCalDate.getMonth() + 1);
+      renderCalendar();
+    });
+
+    function renderEvents() {
+      const [y, m, d] = selectedDateStr.split('-');
+      document.getElementById('selected-date-title').textContent =
+        new Date(y, m - 1, d).toLocaleDateString('ca-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+      const ul = document.getElementById('event-list');
+      const evs = Array.isArray(state.events[selectedDateStr]) ? state.events[selectedDateStr] : [];
+      ul.innerHTML = evs.length ? '' : '<li class="empty-msg">Cap esdeveniment per aquest dia.</li>';
+      evs.forEach((ev, i) => {
+        const li = document.createElement('li');
+        li.className = 'list-item';
+        li.innerHTML = `<span class="text">${escapeHtml(ev)}</span><button class="icon-btn" data-del-ev="${i}">&times;</button>`;
+        ul.appendChild(li);
+      });
+    }
+
+    document.getElementById('add-event-btn').addEventListener('click', () => {
+      const inp = document.getElementById('event-input');
+      if (!inp.value.trim()) return;
+      if (!Array.isArray(state.events[selectedDateStr])) state.events[selectedDateStr] = [];
+      state.events[selectedDateStr].push(inp.value.trim());
+      inp.value = '';
+      saveState();
+      renderCalendar();
+    });
+
+    document.getElementById('event-list').addEventListener('click', e => {
+      const idx = e.target.dataset.delEv;
+      if (idx !== undefined && Array.isArray(state.events[selectedDateStr])) {
+        state.events[selectedDateStr].splice(Number(idx), 1);
+        saveState();
+        renderCalendar();
+      }
+    });
+
+    function renderSchedule() {
+      const tbody = document.getElementById('schedule-body');
+      tbody.innerHTML = '';
+      state.schedule.forEach((row, rIdx) => {
+        const tr = document.createElement('tr');
+        const slotTd = document.createElement('td');
+        slotTd.innerHTML = `<strong>${escapeHtml(row.slot)}</strong>`;
+        tr.appendChild(slotTd);
+        for (let c = 0; c < 5; c++) {
+          const td = document.createElement('td');
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.value = row.days[c] || '';
+          inp.placeholder = 'Assignatura...';
+          inp.addEventListener('input', () => {
+            state.schedule[rIdx].days[c] = inp.value;
+            saveState();
+          });
+          td.appendChild(inp);
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('add-slot-btn').addEventListener('click', () => {
+      const nextHour = 8 + state.schedule.length;
+      const label = `${String(nextHour).padStart(2, '0')}:00 - ${String(nextHour + 1).padStart(2, '0')}:00`;
+      state.schedule.push({ slot: label, days: ['', '', '', '', ''] });
+      saveState();
+      renderSchedule();
+    });
+
+    function renderWork() {
+      const tbody = document.getElementById('work-body');
+      tbody.innerHTML = state.workItems.length ? '' : '<tr><td colspan="6" class="empty-msg">Cap feina o examen registrat.</td></tr>';
+      state.workItems.forEach(w => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(w.title)}</td>
+          <td>${escapeHtml(w.subject)}</td>
+          <td><span class="pill">${escapeHtml(w.type)}</span></td>
+          <td><span class="pill">${escapeHtml(w.status)}</span></td>
+          <td>${escapeHtml(w.date)}</td>
+          <td><button class="icon-btn" data-del-work="${w.id}">&times;</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('add-work-btn').addEventListener('click', () => {
+      const title = document.getElementById('work-title').value.trim();
+      if (!title) return;
+      state.workItems.unshift({
+        id: Date.now(),
+        title,
+        subject: document.getElementById('work-subject').value.trim(),
+        type: document.getElementById('work-type').value,
+        status: document.getElementById('work-status').value,
+        date: document.getElementById('work-date').value.trim()
+      });
+      ['work-title', 'work-subject', 'work-date'].forEach(id => { document.getElementById(id).value = ''; });
+      saveState();
+      renderWork();
+    });
+
+    document.getElementById('work-body').addEventListener('click', e => {
+      const delId = e.target.dataset.delWork;
+      if (delId) {
+        state.workItems = state.workItems.filter(x => String(x.id) !== delId);
+        saveState();
+        renderWork();
+      }
+    });
+
+    function renderSubjects() {
+      const tbody = document.getElementById('subj-body');
+      tbody.innerHTML = state.subjects.length ? '' : '<tr><td colspan="4" class="empty-msg">Cap assignatura registrada.</td></tr>';
+      state.subjects.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td><span class="pill">${escapeHtml(s.grade || '-')}</span></td>
+          <td>${escapeHtml(s.notes)}</td>
+          <td><button class="icon-btn" data-del-subj="${s.id}">&times;</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('add-subj-btn').addEventListener('click', () => {
+      const name = document.getElementById('subj-name').value.trim();
+      if (!name) return;
+      state.subjects.push({
+        id: Date.now(),
+        name,
+        grade: document.getElementById('subj-grade').value.trim(),
+        notes: document.getElementById('subj-notes').value.trim()
+      });
+      ['subj-name', 'subj-grade', 'subj-notes'].forEach(id => { document.getElementById(id).value = ''; });
+      saveState();
+      renderSubjects();
+    });
+
+    document.getElementById('subj-body').addEventListener('click', e => {
+      const delId = e.target.dataset.delSubj;
+      if (delId) {
+        state.subjects = state.subjects.filter(x => String(x.id) !== delId);
+        saveState();
+        renderSubjects();
+      }
+    });
+
+    function renderCursData() {
+      const ul = document.getElementById('curs-data-list');
+      ul.innerHTML = state.cursData.length ? '' : '<li class="empty-msg">Cap dada del curs afegida.</li>';
+      state.cursData.forEach(d => {
+        const li = document.createElement('li');
+        li.className = 'list-item';
+        li.innerHTML = `
+          <span class="pill">${escapeHtml(d.label || 'Dada')}</span>
+          <span class="text">${escapeHtml(d.value)}</span>
+          <button class="icon-btn" data-del-cdata="${d.id}">&times;</button>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    document.getElementById('add-data-btn').addEventListener('click', () => {
+      const label = document.getElementById('data-label').value.trim();
+      const value = document.getElementById('data-value').value.trim();
+      if (!value) return;
+      state.cursData.push({ id: Date.now(), label, value });
+      document.getElementById('data-label').value = '';
+      document.getElementById('data-value').value = '';
+      saveState();
+      renderCursData();
+    });
+
+    document.getElementById('curs-data-list').addEventListener('click', e => {
+      const delId = e.target.dataset.delCdata;
+      if (delId) {
+        state.cursData = state.cursData.filter(x => String(x.id) !== delId);
+        saveState();
+        renderCursData();
+      }
+    });
+
+    function renderRoutines() {
+      const ul = document.getElementById('routine-list');
+      const items = routineFilter === 'Totes'
+        ? state.routines
+        : state.routines.filter(r => r.period === routineFilter);
+      ul.innerHTML = items.length ? '' : '<li class="empty-msg">Cap rutina en aquest filtre.</li>';
+      items.forEach(r => {
+        const li = document.createElement('li');
+        li.className = `list-item ${r.done ? 'done' : ''}`;
+        li.innerHTML = `
+          <input type="checkbox" ${r.done ? 'checked' : ''} data-toggle-rot="${r.id}" />
+          <span class="pill">${escapeHtml(r.period)}</span>
+          <span class="text">${escapeHtml(r.text)}</span>
+          <button class="icon-btn" data-del-rot="${r.id}">&times;</button>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    document.getElementById('add-routine-btn').addEventListener('click', () => {
+      const period = document.getElementById('routine-period').value;
+      const inp = document.getElementById('routine-input');
+      if (!inp.value.trim()) return;
+      state.routines.push({ id: Date.now(), period, text: inp.value.trim(), done: false });
+      inp.value = '';
+      saveState();
+      setRoutineFilter(period);
+    });
+
+    document.getElementById('routine-list').addEventListener('click', e => {
+      const toggleId = e.target.dataset.toggleRot;
+      const delId = e.target.dataset.delRot;
+      if (toggleId) {
+        const item = state.routines.find(x => String(x.id) === toggleId);
+        if (item) item.done = !item.done;
+        saveState();
+        renderRoutines();
+      } else if (delId) {
+        state.routines = state.routines.filter(x => String(x.id) !== delId);
+        saveState();
+        renderRoutines();
+      }
+    });
+
+    function renderCinema() {
+      const fStatus = document.getElementById('cinema-filter-status').value;
+      const fFormat = document.getElementById('cinema-filter-format').value;
+      const fPlat = document.getElementById('cinema-filter-platform').value.trim().toLowerCase();
+
+      const filtered = state.cinema.filter(c => {
+        const matchStatus = fStatus === 'Tots' || c.status === fStatus;
+        const matchFormat = fFormat === 'Tots' || c.format === fFormat;
+        const matchPlat = !fPlat || String(c.platform || '').toLowerCase().includes(fPlat);
+        return matchStatus && matchFormat && matchPlat;
+      });
+
+      const tbody = document.getElementById('cinema-body');
+      tbody.innerHTML = filtered.length ? '' : '<tr><td colspan="6" class="empty-msg">Cap resultat amb aquests filtres.</td></tr>';
+      filtered.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(c.title)}</strong></td>
+          <td><span class="pill">${escapeHtml(c.format)}</span></td>
+          <td><span class="pill">${escapeHtml(c.status)}</span></td>
+          <td>${escapeHtml(c.rating)}</td>
+          <td>${escapeHtml(c.platform)}</td>
+          <td><button class="icon-btn" data-del-cin="${c.id}">&times;</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('add-cinema-btn').addEventListener('click', () => {
+      const title = document.getElementById('cinema-title').value.trim();
+      if (!title) return;
+      const format = document.getElementById('cinema-format').value;
+      const status = document.getElementById('cinema-status').value;
+      state.cinema.unshift({
+        id: Date.now(),
+        title,
+        format,
+        status,
+        rating: document.getElementById('cinema-rating').value,
+        platform: document.getElementById('cinema-platform').value.trim()
+      });
+      document.getElementById('cinema-title').value = '';
+      document.getElementById('cinema-platform').value = '';
+      saveState();
+      renderCinema();
+    });
+
+    document.getElementById('cinema-body').addEventListener('click', e => {
+      const delId = e.target.dataset.delCin;
+      if (delId) {
+        state.cinema = state.cinema.filter(x => String(x.id) !== delId);
+        saveState();
+        renderCinema();
+      }
+    });
+
+    ['cinema-filter-status', 'cinema-filter-format', 'cinema-filter-platform'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderCinema);
+      document.getElementById(id).addEventListener('change', renderCinema);
+    });
+
+    function renderFood() {
+      const grid = document.getElementById('food-grid');
+      const items = foodFilter === 'Totes' ? state.food : state.food.filter(f => f.cat === foodFilter);
+      grid.innerHTML = items.length ? '' : '<p class="empty-msg">Cap recepta en aquesta categoria.</p>';
+      items.forEach(f => {
+        const div = document.createElement('div');
+        div.className = 'recipe-card';
+        const linkHtml = isSafeUrl(f.inspo)
+          ? `<a class="link-accent" href="${escapeHtml(f.inspo)}" target="_blank" rel="noopener">Inspo</a>`
+          : '<span></span>';
+        div.innerHTML = `
+          <span class="pill">${escapeHtml(f.cat)}</span>
+          <h3>${escapeHtml(f.name)}</h3>
+          ${f.ingredients ? `<p class="recipe-text"><strong>Ingredients:</strong>\n${escapeHtml(f.ingredients)}</p>` : ''}
+          ${f.prep ? `<p class="recipe-text"><strong>Preparació:</strong>\n${escapeHtml(f.prep)}</p>` : ''}
+          <div class="recipe-footer">
+            ${linkHtml}
+            <button class="icon-btn" data-del-food="${f.id}">Eliminar</button>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    document.getElementById('add-food-btn').addEventListener('click', () => {
+      const name = document.getElementById('food-name').value.trim();
+      if (!name) return;
+      const cat = document.getElementById('food-cat').value;
+      state.food.unshift({
+        id: Date.now(),
+        cat,
+        name,
+        inspo: document.getElementById('food-inspo').value.trim(),
+        ingredients: document.getElementById('food-ingredients').value.trim(),
+        prep: document.getElementById('food-prep').value.trim()
+      });
+      ['food-name', 'food-inspo', 'food-ingredients', 'food-prep'].forEach(id => { document.getElementById(id).value = ''; });
+      saveState();
+      setFoodFilter(cat);
+    });
+
+    document.getElementById('food-grid').addEventListener('click', e => {
+      const delId = e.target.dataset.delFood;
+      if (delId) {
+        state.food = state.food.filter(x => String(x.id) !== delId);
+        saveState();
+        renderFood();
+      }
+    });
+
+    function renderVision() {
+      const grid = document.getElementById('vision-grid');
+      const items = visionFilter === 'Totes' ? state.vision : state.vision.filter(v => v.tab === visionFilter);
+      grid.innerHTML = items.length ? '' : '<p class="empty-msg">Cap element en aquesta pestanya.</p>';
+      items.forEach(v => {
+        const card = document.createElement('div');
+        card.className = 'vision-card';
+        const imgHtml = isSafeUrl(v.img)
+          ? `<img src="${escapeHtml(v.img)}" alt="Vision">`
+          : '';
+        card.innerHTML = `
+          ${imgHtml}
+          <div class="vision-body">
+            <div class="vision-tags">
+              <span class="pill">${escapeHtml(v.tab)}</span>
+              <span class="pill">${escapeHtml(v.sub || 'General')}</span>
+            </div>
+            <div class="vision-quote">${escapeHtml(v.quote || '')}</div>
+            <div style="margin-top:auto; text-align:right;">
+              <button class="icon-btn" data-del-vis="${v.id}">Eliminar</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('add-vision-btn').addEventListener('click', () => {
+      const quote = document.getElementById('vision-quote').value.trim();
+      const img = document.getElementById('vision-img').value.trim();
+      if (!quote && !isSafeUrl(img)) return;
+      const tab = document.getElementById('vision-tab').value;
+      state.vision.unshift({
+        id: Date.now(),
+        tab,
+        sub: document.getElementById('vision-sub').value,
+        quote: quote || 'Inspiració',
+        img
+      });
+      document.getElementById('vision-quote').value = '';
+      document.getElementById('vision-img').value = '';
+      saveState();
+      setVisionFilter(tab);
+    });
+
+    document.getElementById('vision-grid').addEventListener('click', e => {
+      const delId = e.target.dataset.delVis;
+      if (delId) {
+        state.vision = state.vision.filter(x => String(x.id) !== delId);
+        saveState();
+        renderVision();
+      }
+    });
+
+    function renderOcc() {
+      const ul = document.getElementById('occ-list');
+      const items = occFilter === 'Totes' ? state.occurrences : state.occurrences.filter(o => o.cat === occFilter);
+      ul.innerHTML = items.length ? '' : '<li class="empty-msg">Cap element en aquesta categoria.</li>';
+      items.forEach(o => {
+        const li = document.createElement('li');
+        li.className = 'list-item';
+        const secretHtml = o.secret ? `<span class="secret-pill">${escapeHtml(o.secret)}</span>` : '';
+        const linkHtml = isSafeUrl(o.url)
+          ? `<a class="pill link-accent" href="${escapeHtml(o.url)}" target="_blank" rel="noopener">Obrir enllaç</a>`
+          : '';
+        li.innerHTML = `
+          <span class="pill">${escapeHtml(o.cat)}</span>
+          <span class="text"><strong>${escapeHtml(o.title)}</strong></span>
+          ${secretHtml}
+          ${linkHtml}
+          <button class="icon-btn" data-del-occ="${o.id}">&times;</button>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    document.getElementById('add-occ-btn').addEventListener('click', () => {
+      const title = document.getElementById('occ-title').value.trim();
+      if (!title) return;
+      const cat = document.getElementById('occ-cat').value;
+      state.occurrences.unshift({
+        id: Date.now(),
+        cat,
+        title,
+        secret: document.getElementById('occ-secret').value.trim(),
+        url: document.getElementById('occ-url').value.trim()
+      });
+      ['occ-title', 'occ-secret', 'occ-url'].forEach(id => { document.getElementById(id).value = ''; });
+      saveState();
+      setOccFilter(cat);
+    });
+
+    document.getElementById('occ-list').addEventListener('click', e => {
+      const delId = e.target.dataset.delOcc;
+      if (delId) {
+        state.occurrences = state.occurrences.filter(x => String(x.id) !== delId);
+        saveState();
+        renderOcc();
+      }
+    });
+
+    function renderAll() {
+      enhanceSelects();
+      renderCustomSections();
+      renderNavigation();
+      renderHomeTasks();
+      renderReminders();
+      renderQuickLinks();
+      renderCalendar();
+      renderSchedule();
+      renderWork();
+      renderSubjects();
+      renderCursData();
+      setRoutineFilter('Totes');
+      renderCinema();
+      setFoodFilter('Totes');
+      setVisionFilter('Totes');
+      setOccFilter('Totes');
+    }
+
+    enhanceSelects();
+    const savedSession = localStorage.getItem(SESSION_KEY);
+    const usersStore = getUsersStore();
+    if (savedSession && usersStore[savedSession.toLowerCase()]) {
+      enterPlanner(usersStore[savedSession.toLowerCase()].displayName || savedSession);
+    }
+  </script>
+</body>
+</html>
